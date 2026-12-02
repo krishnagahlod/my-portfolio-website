@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import Experience from "@/components/Experience";
 import Golash from "@/components/Golash";
 import Hero from "@/components/Hero";
-import Ledger from "@/components/Ledger";
+import Leadership from "@/components/Leadership";
+import Outside from "@/components/Outside";
 import Roles from "@/components/Roles";
 import Shell from "@/components/Shell";
 import Wheel from "@/components/Wheel";
@@ -26,8 +28,10 @@ export default function Home() {
       <Hero />
       <Golash />
       <Wheel />
-      <Ledger />
+      <Experience />
       <Roles />
+      <Leadership />
+      <Outside />
     </Shell>
   );
 }

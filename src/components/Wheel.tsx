@@ -35,6 +35,9 @@ export default function Wheel() {
     wheel.map((_, i) => i * STEP),
     wheel.map((p) => p.deep),
   );
+  // The drum arrives as a window in the black of the section above and opens to the full width as it reaches the top.
+  const { scrollYProgress: arriving } = useScroll({ target: ref, offset: ["start end", "start start"] });
+  const clipPath = useTransform(arriving, [0, 1], ["inset(10vh 9vw 0vh 9vw)", "inset(0vh 0vw 0vh 0vw)"]);
   const [active, setActive] = useState(0);
   useMotionValueEvent(raw, "change", (v) => setActive(Math.min(n - 1, Math.max(0, Math.round(v / STEP)))));
   const current = wheel[active];
@@ -46,9 +49,9 @@ export default function Wheel() {
   const embeds = current.live?.some((s) => s.embed);
 
   return (
-    <section id="work" aria-label="Selected work">
+    <section id="work" aria-label="Selected work" className="bg-black">
       {/* Wide screens: scroll turns a drum of titles */}
-      <motion.div ref={ref} className="wheel-desktop text-paper" style={{ backgroundColor: background, height: `${n * 66 + 30}vh` }}>
+      <motion.div ref={ref} className="wheel-desktop text-paper" style={{ backgroundColor: background, clipPath, height: `${n * 66 + 30}vh` }}>
         <div className="wrap sticky top-0 grid h-screen grid-cols-12 items-center gap-x-8 overflow-hidden">
           <h2 className="t-small absolute left-[var(--pad)] top-24">Selected work</h2>
 

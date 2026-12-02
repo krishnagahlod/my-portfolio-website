@@ -27,11 +27,12 @@ export default function Roles() {
                 </li>
               ))}
             </ul>
+            <p className="t-body mt-auto text-dim">{role.resume.leads}</p>
             <a
               href={role.resume.file}
               target="_blank"
               rel="noopener"
-              className="mt-auto flex items-center justify-between gap-6 bg-paper px-[clamp(1rem,1.6vw,1.5rem)] py-[clamp(1rem,1.4vw,1.3rem)] font-medium text-ink transition-colors duration-300 hover:bg-white"
+              className="-mt-5 flex items-center justify-between gap-6 bg-paper px-[clamp(1rem,1.6vw,1.5rem)] py-[clamp(1rem,1.4vw,1.3rem)] font-medium text-ink transition-colors duration-300 hover:bg-white"
             >
               <span className="t-lead">Read the {role.resume.name}</span>
               <span className="t-small">PDF</span>
@@ -40,14 +41,17 @@ export default function Roles() {
         ))}
       </div>
 
-      <p className="t-lead mt-[clamp(1.5rem,3vw,2.5rem)] flex flex-wrap items-baseline gap-x-8 gap-y-3">
-        <span className="text-mute">Hiring for something else? There is a résumé for that too.</span>
+      <p className="t-lead mt-[clamp(1.5rem,3vw,2.5rem)] text-mute">Hiring for something else? There is a résumé for that too.</p>
+      <ul className="mt-4 grid gap-x-[clamp(1rem,2vw,2rem)] gap-y-6 lg:grid-cols-2">
         {moreResumes.map((r) => (
-          <a key={r.file} href={r.file} target="_blank" rel="noopener" className="link font-medium">
-            {r.name} (PDF)
-          </a>
+          <li key={r.file} className="rule pt-4">
+            <a href={r.file} target="_blank" rel="noopener" className="link t-lead font-medium">
+              {r.name} (PDF)
+            </a>
+            <p className="t-body mt-2 max-w-[52ch] text-mute">{r.leads}</p>
+          </li>
         ))}
-      </p>
+      </ul>
     </section>
   );
 }

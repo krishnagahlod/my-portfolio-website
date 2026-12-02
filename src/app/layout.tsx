@@ -1,4 +1,5 @@
 import { Analytics } from "@vercel/analytics/next";
+import Intro from "@/components/Intro";
 import type { Metadata } from "next";
 import { Host_Grotesk } from "next/font/google";
 import "lenis/dist/lenis.css";
@@ -36,6 +37,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:bg-ink focus:px-4 focus:py-3 focus:text-paper">
           Skip to content
         </a>
+        <noscript>
+          <style>{".intro{display:none}"}</style>
+        </noscript>
+        <Intro />
         <SmoothScroll>
           <CurtainProvider>
             <LiveProvider>

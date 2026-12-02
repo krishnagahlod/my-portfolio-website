@@ -7,6 +7,8 @@ export const person = {
   github: "https://github.com/krishnagahlod",
   // The one-click résumé in the menu and the hero. The versions by role sit in the hiring section.
   resume: "/Krishna-Gahlod-Resume.pdf",
+  // A 30 minute call, booked on cal.com.
+  booking: "https://cal.com/krishna-gahlod-hvdsvf/30min",
   seeking: "Open to internships now and full-time roles from 2027",
   ideal: "Ideally AI product manager or forward deployed engineer",
   intro:
@@ -91,7 +93,8 @@ export const golashApps: GolashApp[] = [
 
 // A live site. `embed` marks the ones that allow this site to show them in a frame, checked against their response headers.
 // The rest open in a new tab. `allow` passes a browser permission, such as the camera, into the frame.
-export type LiveSite = { label: string; url: string; embed?: boolean; allow?: string; poster?: string };
+// `note` says what a visitor meets at the address, such as a sign-in page.
+export type LiveSite = { label: string; url: string; embed?: boolean; allow?: string; poster?: string; note?: string };
 
 export type Project = {
   slug: string;
@@ -112,7 +115,9 @@ export type Project = {
   numbers: { value: string; label: string }[];
   problem: string;
   built: string[];
-  how: { title: string; text: string }[];
+  decisions?: { title: string; text: string }[]; // choices made along the way: what was picked, cut or left for later
+  // A step may carry one small picture: `parts` are shares of a whole, `chain` is stages in order, `list` is a set of things with no order. Both only restate the step's own text.
+  how: { title: string; text: string; parts?: { label: string; value: number }[]; chain?: string[]; list?: string[] }[];
   gallery?: { src: string; caption: string; phone?: boolean }[]; // `phone` marks an upright phone screen with its own frame
 };
 
@@ -147,12 +152,17 @@ export const projects: Project[] = [
       "Golash starts with small free tools on golash.in that fix one problem in the browser with no sign-up: an attendance calculator, a 30-second resume score, a CGPA converter, a stipend budget planner, a slide title checker, a PDF to mock test converter and a list of internships closing this week.",
       "Each tool leads into a deeper app when the student needs more. The resume score opens InternPrep AI, the attendance calculator opens OnTrack, the closing-this-week list opens Opportunity OS, the mock test opens Attempt and the slide checker opens Finalist.",
     ],
+    decisions: [
+      { title: "No server and no database", text: "Every tool runs in the visitor's browser and the site is a static export. There is nothing to keep running, and a resume never has to leave the device." },
+      { title: "Cloudflare for the hub", text: "I host the hub on Cloudflare because its free plan allows commercial use, which the hobby plan I would otherwise have used does not." },
+      { title: "Took the shared bar out of the apps", text: "I had put a Golash strip inside each app. A review showed it loaded outside code with full access to every page, including sign-in, so I removed it instead of working around the header that was blocking it." },
+    ],
     how: [
       { title: "Tools first", text: "Every tool runs fully in the browser. The resume score is a browser port of the InternPrep scoring engine, so a resume never leaves the device." },
       { title: "One catalog", text: "A single catalog file drives every product link, status label and sitemap entry. An app without a live address is never linked." },
       { title: "A static hub", text: "golash.in is a fully static Next.js export served from Cloudflare Workers, so it stays fast and costs almost nothing to run." },
-      { title: "Apps that share data", text: "The hub reads live data from the apps where it helps. The closing-this-week tool calls a public Opportunity OS endpoint that only accepts requests from golash.in." },
-      { title: "One brand system", text: "Each app has its own colour inside a shared identity, so five products read as one family." },
+      { title: "Apps that share data", text: "The hub reads live data from the apps where it helps. The closing-this-week tool calls a public Opportunity OS endpoint that only accepts requests from golash.in.", chain: ["Opportunity OS endpoint", "golash.in", "Closing-this-week tool"] },
+      { title: "One brand system", text: "Each app has its own colour inside a shared identity, so five products read as one family.", list: ["InternPrep AI", "Opportunity OS", "Finalist", "OnTrack", "Attempt"] },
     ],
     gallery: [
       { src: "/img/app-internprep.webp", caption: "InternPrep AI" },
@@ -189,12 +199,17 @@ export const projects: Project[] = [
       "InternPrep AI runs case, product and domain interviews across five tracks: consulting, software and systems, data and analytics, finance and product management. Students answer by voice or text, use a whiteboard for cases, and get a written report at the end.",
       "It also audits a resume against a target role with an ATS score, bullet-by-bullet rewrites and a resume builder. The platform covers 10+ user journeys with 75+ features.",
     ],
+    decisions: [
+      { title: "Speed over the strongest model, in the live interview", text: "A model that reasons better but takes 5 to 10 seconds to reply breaks the pressure an interview should have. The live turns run on the fastest provider, and the slower model only writes the report afterwards." },
+      { title: "Try it before signing up", text: "A guest session lives in the browser first and syncing to an account is optional. That removes the sign-up wall and keeps the database small." },
+      { title: "Cut the providers that only added delay", text: "A live test showed three fallback providers returned nothing and added about 20 seconds before the one that worked. I removed them from the router." },
+    ],
     how: [
-      { title: "Read the resume", text: "Gemini parses the resume. Each bullet is embedded and matched with pgvector similarity search against 5,000+ benchmark bullets, so feedback points to a stronger real example." },
-      { title: "Let code direct the interview", text: "A state machine moves a case through four phases: prompt, structuring, analysis and synthesis. Code chooses every turn and the model only writes the words, which keeps interviews on track." },
+      { title: "Read the resume", text: "Gemini parses the resume. Each bullet is embedded and matched with pgvector similarity search against 5,000+ benchmark bullets, so feedback points to a stronger real example.", chain: ["Gemini parses the resume", "Each bullet is embedded", "pgvector matches 5,000+ benchmark bullets"] },
+      { title: "Let code direct the interview", text: "A state machine moves a case through four phases: prompt, structuring, analysis and synthesis. Code chooses every turn and the model only writes the words, which keeps interviews on track.", chain: ["Prompt", "Structuring", "Analysis", "Synthesis"] },
       { title: "Survive provider failures", text: "An LLM router fails over across providers and across multiple keys, so an interview does not die halfway when one provider is rate limited." },
       { title: "Keep the backend quick", text: "A FastAPI backend on Render with 8+ endpoints uses background triggers to keep response times low." },
-      { title: "Watch it in production", text: "CI/CD on Vercel and Render, with PostHog and Sentry to catch errors early." },
+      { title: "Watch it in production", text: "CI/CD on Vercel and Render, with PostHog and Sentry to catch errors early.", list: ["Vercel", "Render", "PostHog", "Sentry"] },
     ],
     gallery: [
       { src: "/img/internprep-pushback.webp", caption: "The interviewer pushes back on a weak answer" },
@@ -229,12 +244,26 @@ export const projects: Project[] = [
       "Opportunity OS pulls opportunities into one place and scores each one from 0 to 100 against the student's resume, so the feed opens with what deserves an application first.",
       "Around the feed sit the tools that turn discovery into action: an application tracker, an action plan for each opportunity, cold outreach drafts, a calendar feed and a daily digest by email and Telegram.",
     ],
+    decisions: [
+      { title: "The scraped link always wins", text: "Fields written by the model never replace the apply link that was scraped, because text on a page can plant a different link. Extractions the model is not confident about are ignored." },
+      { title: "Cheap checks before any AI", text: "A dead link is marked as failed before a model is called, and hard daily caps limit what AI can cost on any day." },
+      { title: "Removed claims I could not back", text: "Reviews, headcounts and trust scores that the data did not support were taken out of the product." },
+    ],
     how: [
-      { title: "Ingest", text: "A Dockerized n8n pipeline with 10 workflows collects listings. Structured sources go straight into the database at zero AI cost. Unstructured pages go through AI extraction into Zod-validated JSON." },
-      { title: "Extract in two passes", text: "The first pass is strict and returns nothing rather than guess. A second, asynchronous pass enriches the record. Gemini runs first, with Llama as a fallback." },
-      { title: "Score", text: "Each opportunity gets a composite score: 30% fit, 25% value, 15% actionability, 10% timing, 10% behaviour and 10% source quality, scaled by a confidence multiplier." },
+      { title: "Ingest", text: "A Dockerized n8n pipeline with 10 workflows collects listings. Structured sources go straight into the database at zero AI cost. Unstructured pages go through AI extraction into Zod-validated JSON. The pipeline runs every day, so by the time you read this it has added more opportunities.", chain: ["Unstructured page", "AI extraction", "Zod-validated JSON"] },
+      { title: "Extract in two passes", text: "The first pass is strict and returns nothing rather than guess. A second, asynchronous pass enriches the record. Gemini runs first, with Llama as a fallback.", chain: ["Strict first pass", "Asynchronous enrichment"] },
+      { title: "Score", text: "Each opportunity gets a composite score: 30% fit, 25% value, 15% actionability, 10% timing, 10% behaviour and 10% source quality, scaled by a confidence multiplier.",
+        parts: [
+          { label: "fit", value: 30 },
+          { label: "value", value: 25 },
+          { label: "actionability", value: 15 },
+          { label: "timing", value: 10 },
+          { label: "behaviour", value: 10 },
+          { label: "source quality", value: 10 },
+        ],
+      },
       { title: "Learn from behaviour", text: "Saves, dismissals and applications feed back into the ranking, which raised user matches by 15%." },
-      { title: "Deliver", text: "Digests go out through Resend and the Telegram API on a schedule." },
+      { title: "Deliver", text: "Digests go out through Resend and the Telegram API on a schedule.", list: ["Email through Resend", "Telegram"] },
       { title: "Keep the bill small", text: "Scheduled runs on GitHub Actions keep API spend to a minimum." },
     ],
     gallery: [{ src: "/img/opportunity-old.webp", caption: "An earlier version of the home page" }],
@@ -270,12 +299,17 @@ export const projects: Project[] = [
       "The app opens with a short discovery questionnaire and then assigns everyday behavioural tasks. People check in, reflect, and the training adapts. Progress runs on energy and XP, with streaks and a capacity that grows as they do.",
       "It works in English and Roman Hinglish, lets a guest try it before signing up, and has an admin console for analytics and for managing users and drills.",
     ],
+    decisions: [
+      { title: "From a fixed programme to an engine", text: "The first build walked every person through the same numbered days. I rebuilt it as an open-ended engine with an energy ledger and task slots." },
+      { title: "A smaller, simpler task pool", text: "The pool grew large, then I cut it back and merged its categories into one. Existing users were moved across without losing their history, and retired tasks keep their names in it." },
+      { title: "One runner for every task", text: "Older screens were removed so that every task runs through a single step-by-step runner that matches the prototype." },
+    ],
     how: [
       { title: "A daily engine", text: "Every training day resets at 04:00 IST. An energy ledger decides how much a person can take on, and their capacity grows from 3 slots to 6 as they progress." },
       { title: "Assignment and calibration", text: "Tasks come from a versioned pool of task variants and are calibrated to the person, so the difficulty moves with them." },
       { title: "Tests that follow the spec", text: "46 tests in 7 suites verify the engine against the product requirements, including the integrity of the task pool." },
-      { title: "Low-friction sign-in", text: "A guest trial comes first. Accounts use email one-time codes or Google through Supabase, with transactional email through Resend." },
-      { title: "Watching production", text: "PostHog and Sentry cover product analytics and errors, and an admin dashboard tracks usage." },
+      { title: "Low-friction sign-in", text: "A guest trial comes first. Accounts use email one-time codes or Google through Supabase, with transactional email through Resend.", chain: ["Guest trial", "Email code or Google", "Account"] },
+      { title: "Watching production", text: "PostHog and Sentry cover product analytics and errors, and an admin dashboard tracks usage.", list: ["PostHog", "Sentry", "Admin dashboard"] },
       { title: "The launch site", text: "tarashio.com is built from scroll-linked pinned scenes, with animation limited to properties the browser can composite cheaply." },
     ],
     gallery: [
@@ -298,7 +332,7 @@ export const projects: Project[] = [
     bright: "#F4C955",
     summary:
       "Say what you want from your money in one sentence. Stock Scout finds Nifty 500 companies that fit, explains each one in everyday words and splits your budget into whole shares.",
-    live: [{ label: "stockscout-five.vercel.app", url: "https://stockscout-five.vercel.app" }],
+    live: [{ label: "stockscout-five.vercel.app", url: "https://stockscout-five.vercel.app", note: "Sign-in required" }],
     stack: ["Next.js 16", "React 19", "TypeScript", "Supabase", "Postgres", "Python", "pandas", "GitHub Actions", "Vercel"],
     cover: "/img/cover-stock-scout.webp",
     film: "/film/stock-scout.mp4",
@@ -313,12 +347,18 @@ export const projects: Project[] = [
       "Stock Scout starts with a sentence, such as steady companies that pay me something every year, or one of five ready-made ideas. It returns a short list of companies spread across industries, the reasons each one fits, and how many whole shares a budget buys.",
       "Every company page opens with three plain answers: is the business strong, is the price reasonable, is the share rising or falling. Every number underneath explains itself on tap. It never places orders or gives tips; people buy in their own broker app and track the result here.",
     ],
+    decisions: [
+      { title: "Facts, never advice", text: "A company is described by where it ranks, such as the top 20% of the Nifty 500. Any AI summary that contains a buy, sell, hold or target word is thrown away before it is shown." },
+      { title: "The numbers come from code", text: "I rewrote the rule engine, the budget planner and the portfolio summary in TypeScript and dropped the separate Python server, so one app owns every number and a check script tests the rules." },
+      { title: "A closed group first", text: "Accounts are by invitation for now, which is why the live link opens on a sign-in page." },
+      { title: "Switched the weekly email off", text: "The email was built, then turned off until the product has its own sender address. The code is kept." },
+    ],
     how: [
-      { title: "Words to rules", text: "A language model turns the sentence into rules drawn from a fixed list of 12 metrics. Code validates every rule and drops anything unknown, so the model cannot invent a filter." },
-      { title: "Rank with code", text: "A TypeScript engine filters and ranks the Nifty 500, keeps at most two companies per industry and writes each reason from the company's real numbers." },
+      { title: "Words to rules", text: "A language model turns the sentence into rules drawn from a fixed list of 12 metrics. Code validates every rule and drops anything unknown, so the model cannot invent a filter.", chain: ["Your sentence", "Rules from 12 fixed metrics", "Code validates every rule"] },
+      { title: "Rank with code", text: "A TypeScript engine filters and ranks the Nifty 500, keeps at most two companies per industry and writes each reason from the company's real numbers.", chain: ["Filter the Nifty 500", "Rank", "At most two per industry"] },
       { title: "Budget to shares", text: "A planner splits any amount into whole shares across the picks and shows exactly what is left over." },
       { title: "One snapshot, fast pages", text: "A Postgres materialized view keeps one row per company, so pages never scan the full price history. Supabase row-level security keeps every portfolio private." },
-      { title: "No server to babysit", text: "A nightly GitHub Actions job pulls prices, fundamentals and news, then refreshes the snapshot. The web app runs on Vercel with no backend server." },
+      { title: "No server to babysit", text: "A nightly GitHub Actions job pulls prices, fundamentals and news, then refreshes the snapshot. The web app runs on Vercel with no backend server.", chain: ["Nightly job", "Prices, fundamentals and news", "Snapshot refreshed"] },
     ],
   },
   {
@@ -347,11 +387,17 @@ export const projects: Project[] = [
       "Plank Pro runs the whole judge in the browser. A candidate records a plank through the webcam, the model tracks the body in real time, and the best scores go onto a leaderboard that organisers shortlist from.",
       "Video never leaves the device. Only the scores are sent.",
     ],
+    decisions: [
+      { title: "Rules over model confidence", text: "I lowered the confidence the pose model has to report and let the geometric rules do the judging. That avoids disqualifying people for poor light or an odd camera angle." },
+      { title: "A looser start", text: "Strict calibration, with the full body side-on, left people in small rooms stuck. I replaced it with a 5-second countdown and allowed half-body framing." },
+      { title: "Knees when ankles are missing", text: "When the ankles are out of frame the judge falls back to the knees, with an extra knee-drop check so the fallback cannot be used to cheat." },
+      { title: "Left for later", text: "Live coaching on technique, re-checking videos on a server and payments were deliberately deferred." },
+    ],
     how: [
       { title: "Calibrate", text: "A 5-second calibration flow uses geometric constraints so the judge works in different rooms and camera angles." },
       { title: "Track", text: "MoveNet Lightning runs in TensorFlow.js at 30+ frames per second and returns 17 body landmarks." },
       { title: "Smooth", text: "A One Euro Filter removes 90% of landmark jitter without adding lag." },
-      { title: "Judge by geometry", text: "Hip angle, body tilt, arm angle and a knee-drop check separate a real plank from lying flat or resting on the knees." },
+      { title: "Judge by geometry", text: "Hip angle, body tilt, arm angle and a knee-drop check separate a real plank from lying flat or resting on the knees.", list: ["Hip angle", "Body tilt", "Arm angle", "Knee-drop check"] },
       { title: "Keep state", text: "A state machine moves through four form states. Short breaks pause the timer and sustained broken form ends the attempt." },
       { title: "Score and protect", text: "The score combines valid time with form quality, and geometric anti-cheat checks flag suspicious attempts for review." },
     ],
@@ -387,10 +433,16 @@ export const projects: Project[] = [
       "As Manager for Web and Design I rebuilt the website, built a co-pilot that answers questions from the Cell's own material, and launched GreenScore, a calculator made for campus life.",
       "I also digitised waste reporting for 21 hostels, which now feeds the drafting of IIT Bombay's annual sustainability report.",
     ],
+    decisions: [
+      { title: "Two kinds of search, then a rerank", text: "The co-pilot finds passages by keyword and by meaning, then reranks them. Caching the embeddings cut its start-up time from about 60 seconds to about 15." },
+      { title: "Say so when it does not know", text: "Stricter prompts and a fallback reply stop the co-pilot from making up an answer when nothing relevant is found." },
+      { title: "Sized for a free server", text: "The host allows 512 MB of memory, so the co-pilot runs on a CPU-only build and the reranker can be switched off." },
+      { title: "Next for the waste portal", text: "A second version is planned with a login for each person in place of shared passwords, and an approval step." },
+    ],
     how: [
       { title: "A clearer website", text: "The information architecture brings initiatives and resources into one understandable public experience that works on the phones students actually use." },
-      { title: "A grounded co-pilot", text: "The chatbot retrieves from the Cell's own PDFs and FAQ before answering, so replies stay tied to source material." },
-      { title: "GreenScore", text: "The calculator asks about hostel, credits, labs, showers, food orders and travel, then returns a score from 1 to 10 with carbon, water and waste figures." },
+      { title: "A grounded co-pilot", text: "The chatbot retrieves from the Cell's own PDFs and FAQ before answering, so replies stay tied to source material.", chain: ["Question", "Retrieve from the Cell's PDFs and FAQ", "Answer"] },
+      { title: "GreenScore", text: "The calculator asks about hostel, credits, labs, showers, food orders and travel, then returns a score from 1 to 10 with carbon, water and waste figures.", list: ["Hostel", "Credits", "Labs", "Showers", "Food orders", "Travel"] },
       { title: "Waste data", text: "A reporting portal replaces spreadsheets for hostels and mess, with roles for each kind of reporter." },
     ],
     gallery: [{ src: "/img/suscell-home.webp", caption: "The home page of the revamped site" }],
@@ -422,9 +474,15 @@ export const projects: Project[] = [
       "A fast static site built around tasks: a directory of all 21 hostels with a page for each, a searchable FAQ, the campus portals a resident needs, emergency contacts and the council team.",
       "Every piece of content sits in a plain data file, so a future council edits a file instead of code. I also wrote the deployment and maintenance guide for the system administrators who come after me.",
     ],
+    decisions: [
+      { title: "A static site, because the server cannot run Node", text: "The institute's web server only serves files. The site is exported as plain files under the council's own address." },
+      { title: "Only links that work", text: "A mess rebate calculator and a grievance form were built and then removed. The site links to the official ones instead of keeping its own copies that could go out of date." },
+      { title: "A deploy that never wipes the server", text: "The server is shared with other councils, so the written guide forbids clearing it: back up first, then copy only this site's files." },
+      { title: "QR codes that keep working", text: "Printed QR codes point to a permanent address on the site that redirects to the current form, so the form can change without reprinting." },
+    ],
     how: [
-      { title: "Content as data", text: "Hostels, questions, resources, the team, events and emergency contacts each live in one JSON file. Pages are generated from them, so a content change never needs a code change." },
-      { title: "Search from anywhere", text: "A command palette searches hostels, questions, portals and council members from any page." },
+      { title: "Content as data", text: "Hostels, questions, resources, the team, events and emergency contacts each live in one JSON file. Pages are generated from them, so a content change never needs a code change.", list: ["Hostels", "Questions", "Resources", "Team", "Events", "Emergency contacts"] },
+      { title: "Search from anywhere", text: "A command palette searches hostels, questions, portals and council members from any page.", list: ["Hostels", "Questions", "Portals", "Council members"] },
       { title: "A page for every hostel", text: "Each of the 21 halls has its own page with its representatives, emergency contacts and facilities, and the directory filters by facility." },
       { title: "No server to maintain", text: "The site is a static Next.js export served from the Gymkhana web server under its own sub-path, so there is nothing running to patch or restart." },
       { title: "Built to be handed over", text: "A written deployment and maintenance guide lets the next administrator update the site safely." },
@@ -439,7 +497,12 @@ export const projects: Project[] = [
 
 // Golash and its two apps are presented in the Golash section, so the work drum shows everything else.
 const inGolash = ["golash", "internprep-ai", "opportunity-os"];
+export const plainTool = (tool: string) => tool.replace(/ \d+(\.\d+)?$/, "");
+
 export const wheel = projects.filter((p) => !inGolash.includes(p.slug));
+
+// The name of a role as it appears in an address: /experience#hinduja-group opens that row.
+export const anchor = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 
 export const experience = [
   {
@@ -450,6 +513,7 @@ export const experience = [
     bright: "#D3A8FF",
     summary:
       "Developed an internal GenAI point of view: a framework for reliable, secure conversational AI agents on Google's CX Agent Studio.",
+    skills: ["Google CX Agent Studio", "Multi-agent routing", "Security assessment", "Evaluation scenarios"],
     points: [
       "Found and fixed 2 critical vulnerabilities through an 18-attempt security assessment",
       "Wrote a 37-page playbook of 8 declarations and 5 practices, presented to senior leadership",
@@ -463,6 +527,7 @@ export const experience = [
     bright: "#FF9FAE",
     summary:
       "Building the pipeline that produces classroom-ready teaching methods for Indian schools: tools that find, evaluate, map and illustrate each method before a teacher sees it.",
+    skills: ["Evaluation pipelines", "Human approval queue", "Image models"],
     points: [
       "The AI evaluator queues every decision for human approval",
       "Benchmarked 5 image models on cost per accepted image for a pipeline that illustrates each method step by step",
@@ -476,6 +541,7 @@ export const experience = [
     bright: "#FFC94A",
     summary:
       "Leading technology at a mindset training startup with a team of fewer than ten, now in soft launch. I built the app, the engine behind it and the launch site, and I run them in production.",
+    skills: ["Next.js", "React", "TypeScript", "Supabase", "PostHog", "Sentry"],
     points: [
       "Built the product from its first commit: training engine, app, admin console and launch site",
       "Added a guest trial that lets people start before they sign up",
@@ -489,6 +555,7 @@ export const experience = [
     bright: "#8FE0B0",
     summary:
       "Designed a Net Zero roadmap reviewed by CXOs, and received a Letter of Recommendation from the Chief Sustainability Officer of the $40B+ group.",
+    skills: ["Net Zero roadmap", "KPI benchmarking", "ESG maturity review", "Technology assessment"],
     points: [
       "Shaped a roadmap of 20+ initiatives across 5 sectors",
       "Reviewed ESG maturity across 12 group firms and identified 6 gaps",
@@ -501,6 +568,7 @@ export const experience = [
     deep: "#5C2500",
     bright: "#FFB27D",
     summary: "Researched and designed the app and website for learners preparing for UPSC, JEE and NEET, and built the first version of both.",
+    skills: ["Flutter", "React", "UX research", "Product roadmap"],
     points: [
       "Built the first version of the mobile app in Flutter and the website in React. The team has refined both since, and 5,000+ learners use them today",
       "Designed 12-screen flows and AI features, forecast to make navigation 20% more efficient",
@@ -603,7 +671,7 @@ export const roles = [
       { n: "200+", text: "Grew Tarashio to 200+ users, with a guest trial that lets people start before they sign up" },
       { n: "31% to 63%", text: "Raised the share of evaluation scenarios that a 10-agent assistant passed in full, across 16 scenarios at Accenture" },
     ],
-    resume: { name: "product résumé", file: "/Krishna-Gahlod-Resume.pdf" },
+    resume: { name: "product résumé", file: "/Krishna-Gahlod-Resume.pdf", leads: "Leads with product decisions: the agent framework and roadmap at Accenture, the first version of EdMe, and the campus platforms I launched." },
   },
   {
     title: "Forward deployed engineer",
@@ -613,12 +681,20 @@ export const roles = [
       { n: "12 stages", text: "Built the research pipeline at Gnaan U that finds and screens teaching methods through 4 gates" },
       { n: "13,000+", text: "Students served by the campus platform I built as Institute System Administrator" },
     ],
-    resume: { name: "engineering résumé", file: "/Krishna-Gahlod-Resume-Tech.pdf" },
+    resume: { name: "engineering résumé", file: "/Krishna-Gahlod-Resume-Tech.pdf", leads: "Leads with the systems: the 10-agent router at Accenture, then InternPrep AI and the other builds in technical detail." },
   },
+];
+
+// What a recruiter wants to know before writing. The words are the owner's own answers, given on 2 Dec 2026.
+export const goodToKnow = [
+  { label: "Replies", text: "I reply quickly, usually within a day." },
+  { label: "Start", text: "I am free now and can join an internship straight away. Long internships are welcome." },
+  { label: "Where", text: "Remote while I finish my degree, until 2027. After that, remote or on site, and I am open to relocating." },
+  { label: "Full-time", text: "From 2027, once I graduate." },
 ];
 
 // Résumés for the other roles I am open to.
 export const moreResumes = [
-  { name: "Consulting résumé", file: "/Krishna-Gahlod-Resume-Consulting.pdf" },
-  { name: "Finance résumé", file: "/Krishna-Gahlod-Resume-Finance.pdf" },
+  { name: "Consulting résumé", file: "/Krishna-Gahlod-Resume-Consulting.pdf", leads: "Leads with strategy work: the AI playbook at Accenture and the Net Zero roadmap at Hinduja Group, then the teams I led on campus." },
+  { name: "Finance résumé", file: "/Krishna-Gahlod-Resume-Finance.pdf", leads: "Leads with models and markets: the capital roadmap at Hinduja Group, Stock Scout, and two market research projects." },
 ];

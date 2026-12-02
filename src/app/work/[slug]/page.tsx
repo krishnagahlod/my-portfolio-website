@@ -3,11 +3,13 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import Cover from "@/components/Cover";
+import Flow from "@/components/Flow";
 import { PageLink } from "@/components/Curtain";
 import { LiveTrigger } from "@/components/Live";
+import ScrollWords from "@/components/ScrollWords";
 import Strip from "@/components/Strip";
 import { Lines, Parallax } from "@/components/motion";
-import { golashApps, projects } from "@/content";
+import { anchor, golashApps, plainTool, projects } from "@/content";
 
 // Only the projects listed in the content file exist; any other address is a real 404.
 export const dynamicParams = false;
@@ -38,6 +40,13 @@ export async function generateMetadata({ params }: PageProps<"/work/[slug]">): P
   };
 }
 
+// Where a project grew out of a role or a position, the case study links to that row of the experience timeline.
+const behind: Record<string, { name: string; line: string }> = {
+  tarashio: { name: "Tarashio", line: "Chief Technology Officer, Sep 2026 to now" },
+  "sustainability-cell": { name: "Manager, Sustainability Cell", line: "Web and Design, May 2025 to Apr 2026" },
+  "hostel-affairs": { name: "Institute System Administrator", line: "IIT Bombay, Jul 2026 to now" },
+};
+
 function Row({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="rule grid gap-x-8 gap-y-6 py-[clamp(2.5rem,5vw,4.5rem)] md:grid-cols-12">
@@ -54,6 +63,15 @@ export default async function CaseStudy({ params }: PageProps<"/work/[slug]">) {
   const project = projects[index];
   const next = projects[(index + 1) % projects.length];
   const prev = projects[(index + projects.length - 1) % projects.length];
+  // The two other projects that share the most tools with this one, with the tools they share.
+  const mine = new Set(project.stack.map(plainTool));
+  const kin = projects
+    .filter((p) => p.slug !== project.slug)
+    .map((p) => ({ p, tools: [...new Set(p.stack.map(plainTool))].filter((t) => mine.has(t)) }))
+    .filter((k) => k.tools.length > 0)
+    .sort((a, b) => b.tools.length - a.tools.length)
+    .slice(0, 2);
+  const role = behind[project.slug];
   // The live window is offered when at least one of the project's sites can be shown in a frame.
   const offer = project.live?.some((s) => s.embed) ? { title: project.name, sites: project.live, poster: project.cover, ground: project.deep } : null;
 
@@ -142,6 +160,7 @@ export default async function CaseStudy({ params }: PageProps<"/work/[slug]">) {
                   ) : (
                     <a key={l.url} href={l.url} target="_blank" rel="noopener noreferrer" className="link justify-self-start">
                       {l.label}
+                      {l.note && <span className="opacity-70"> ({l.note.toLowerCase()})</span>}
                     </a>
                   ),
                 )
@@ -154,7 +173,7 @@ export default async function CaseStudy({ params }: PageProps<"/work/[slug]">) {
 
       <div className="wrap pb-[clamp(4rem,9vw,8rem)]">
         <Row title="The problem">
-          <p className="t-big max-w-[38ch]">{project.problem}</p>
+          <ScrollWords text={project.problem} className="t-big max-w-[38ch]" />
         </Row>
 
         <Row title="What I built">
@@ -165,17 +184,30 @@ export default async function CaseStudy({ params }: PageProps<"/work/[slug]">) {
           </div>
         </Row>
 
-        <Row title="How it works">
-          <ol>
-            {project.how.map((step, i) => (
-              <li key={step.title} className={`grid grid-cols-12 gap-x-6 gap-y-1 py-5 ${i > 0 ? "rule" : "pt-0"}`}>
-                <span className="t-small col-span-2 pt-1 tabular-nums text-mute sm:col-span-1">{i + 1}</span>
-                <h3 className="t-lead col-span-10 font-medium sm:col-span-4">{step.title}</h3>
-                <p className="t-body col-span-10 col-start-3 text-mute sm:col-span-7 sm:col-start-auto">{step.text}</p>
-              </li>
-            ))}
-          </ol>
-        </Row>
+        {/* The steps run the full width of the page as a line that plays itself */}
+        <section className="rule py-[clamp(2.5rem,5vw,4.5rem)]">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2">
+            <h2 className="t-big">How it works</h2>
+            <p className="t-small text-mute">{project.how.length} steps. It plays through once; pick any step to stay on it.</p>
+          </div>
+          <div className="mt-[clamp(1.5rem,3vw,2.5rem)]">
+            <Flow steps={project.how} deep={project.deep} />
+          </div>
+        </section>
+
+
+        {project.decisions && (
+          <Row title="Decisions I made">
+            <ul>
+              {project.decisions.map((d, i) => (
+                <li key={d.title} className={`grid gap-x-6 gap-y-1 py-5 sm:grid-cols-12 ${i > 0 ? "rule" : "pt-0"}`}>
+                  <h3 className="t-lead font-medium sm:col-span-5">{d.title}</h3>
+                  <p className="t-body text-mute sm:col-span-7">{d.text}</p>
+                </li>
+              ))}
+            </ul>
+          </Row>
+        )}
 
         {project.stage && (
           <Row title="Where it stands">
@@ -244,6 +276,35 @@ export default async function CaseStudy({ params }: PageProps<"/work/[slug]">) {
             </div>
           </section>
         )}
+      </div>
+
+      <div className="wrap pb-[clamp(4rem,9vw,8rem)]">
+        <Row title="Connected to">
+          <ul>
+            {role && (
+              <li className="pb-5">
+                <PageLink href={`/experience#${anchor(role.name)}`} className="group block">
+                  <p className="t-small text-mute">The role behind it</p>
+                  <p className="t-big mt-1 font-medium">
+                    <span className="link">{role.name}</span>
+                  </p>
+                  <p className="t-body mt-1 text-mute">{role.line}</p>
+                </PageLink>
+              </li>
+            )}
+            {kin.map(({ p, tools }) => (
+              <li key={p.slug} className={role || p !== kin[0].p ? "rule py-5" : "pb-5"}>
+                <PageLink href={`/work/${p.slug}`} colour={p.deep} className="block">
+                  <p className="t-small text-mute">Built with the same {tools.length === 1 ? "tool" : `${tools.length} tools`}</p>
+                  <p className="t-big mt-1 font-medium">
+                    <span className="link">{p.name}</span>
+                  </p>
+                  <p className="t-body mt-1 text-mute">{tools.join(", ")}</p>
+                </PageLink>
+              </li>
+            ))}
+          </ul>
+        </Row>
       </div>
 
       <nav aria-label="More projects" className="bg-black text-paper">

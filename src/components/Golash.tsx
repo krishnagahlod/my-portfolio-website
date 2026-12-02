@@ -2,8 +2,8 @@
 
 import Image from "next/image";
 import { useLenis } from "lenis/react";
-import { AnimatePresence, motion, useSpring } from "motion/react";
-import { useState, type PointerEvent } from "react";
+import { AnimatePresence, motion, useMotionValueEvent, useScroll, useSpring, useTransform, type MotionValue } from "motion/react";
+import { useRef, useState, type PointerEvent } from "react";
 import { golashApps, projects, type GolashApp } from "@/content";
 import { PageLink } from "./Curtain";
 import { CursorBadge, useCursorBadge } from "./Marks";
@@ -50,8 +50,24 @@ function Details({ app }: { app: GolashApp }) {
   );
 }
 
+/** A line under an app's name that fills while scrolling passes through that app's share of the section. */
+function StepLine({ progress, index, total, color }: { progress: MotionValue<number>; index: number; total: number; color: string }) {
+  const scaleX = useTransform(progress, [index / total, (index + 1) / total], [0, 1]);
+  return <motion.span aria-hidden className="absolute bottom-0 left-0 h-[2px] w-full origin-left max-md:hidden" style={{ scaleX, background: color }} />;
+}
+
+const wide = () => window.matchMedia("(min-width: 768px)").matches;
+
 export default function Golash() {
   const [active, setActive] = useState(0);
+  // Wide screens: the list and the panel hold still for a stretch of scrolling, and that stretch is shared out between the apps,
+  // so everyone who scrolls past sees all five without having to click.
+  const track = useRef<HTMLDivElement>(null);
+  const n = golashApps.length;
+  const { scrollYProgress } = useScroll({ target: track, offset: ["start start", "end end"] });
+  useMotionValueEvent(scrollYProgress, "change", (v) => {
+    if (wide()) setActive(Math.min(n - 1, Math.floor(v * n)));
+  });
   const app = golashApps[active];
   const lenis = useLenis();
 
@@ -74,6 +90,14 @@ export default function Golash() {
   // On phones the chosen app opens under its own name. The one above it closes at the same time,
   // which would carry the tapped name off screen, so the page follows it once both have settled.
   const choose = (i: number, row: HTMLElement) => {
+    // On wide screens a click moves the page to that app's stretch of the scroll, and the scroll position picks the app.
+    const el = track.current;
+    if (wide() && el) {
+      const y = el.getBoundingClientRect().top + window.scrollY + ((i + 0.5) / n) * (el.offsetHeight - window.innerHeight);
+      if (lenis) lenis.scrollTo(y);
+      else window.scrollTo({ top: y });
+      return;
+    }
     setActive(i);
     if (i !== active && window.matchMedia("(max-width: 767px)").matches) setTimeout(() => lenis?.scrollTo(row, { offset: -64 }), 560);
   };
@@ -97,16 +121,17 @@ export default function Golash() {
         </div>
       </div>
 
-      <div className="mt-[clamp(3rem,7vw,6rem)] grid items-start gap-x-8 gap-y-10 md:grid-cols-12">
+      <div ref={track} className="mt-[clamp(3rem,7vw,6rem)] md:mt-0 md:h-[340vh]">
+      <div className="md:sticky md:top-0 md:flex md:h-screen md:items-center">
+      <div className="grid w-full items-start gap-x-8 gap-y-10 md:grid-cols-12">
         <div className="md:col-span-5">
           <ul>
             {golashApps.map((a, i) => (
-              <li key={a.name} className="rule">
+              <li key={a.name} className="rule relative">
+                <StepLine progress={scrollYProgress} index={i} total={n} color={a.color} />
                 <button
                   type="button"
                   aria-pressed={i === active}
-                  onMouseEnter={() => setActive(i)}
-                  onFocus={() => setActive(i)}
                   onClick={(e) => choose(i, e.currentTarget)}
                   className="flex w-full items-center gap-4 py-4 text-left transition-opacity duration-300"
                   style={{ opacity: i === active ? 1 : 0.42 }}
@@ -159,7 +184,7 @@ export default function Golash() {
         </div>
 
         <div
-          className="relative max-md:hidden md:sticky md:top-24 md:col-span-7"
+          className="relative max-md:hidden md:col-span-7"
           style={{ perspective: "1400px" }}
           onPointerMove={move}
           onPointerEnter={badge.bind.onPointerEnter}
@@ -193,6 +218,8 @@ export default function Golash() {
             Open the app
           </CursorBadge>
         </div>
+      </div>
+      </div>
       </div>
     </section>
   );

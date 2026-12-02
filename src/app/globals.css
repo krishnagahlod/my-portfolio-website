@@ -417,3 +417,25 @@ html:has(dialog[open]) {
     opacity: 1;
   }
 }
+
+/* Experience timeline: the bar of the row under the pointer grows a little taller, and an open row keeps that height */
+.tl-bar {
+  transition: inset 0.35s var(--ease);
+}
+.tl-row[aria-expanded="true"] .tl-bar {
+  inset-block: -0.3rem;
+}
+@media (hover: hover) {
+  .tl-row:hover .tl-bar {
+    inset-block: -0.3rem;
+  }
+}
+
+/* A ledger row can also be filled from script: the toolkit lights the projects that use the chosen tool */
+.ledger-row[data-on="true"] {
+  background-size: 100% 100%;
+  color: var(--color-paper);
+}
+.ledger-row[data-on="true"] .ledger-sub {
+  opacity: 1;
+}
