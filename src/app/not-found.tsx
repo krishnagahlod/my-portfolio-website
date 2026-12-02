@@ -5,9 +5,9 @@ export const metadata: Metadata = { title: "Page not found" };
 
 const ways = [
   { text: "Home", href: "/" },
-  { text: "Work", href: "/#work" },
-  { text: "Experience", href: "/#experience" },
-  { text: "Contact", href: "/#contact" },
+  { text: "Work", href: "/work" },
+  { text: "Experience", href: "/experience" },
+  { text: "Contact", href: "/contact" },
 ];
 
 export default function NotFound() {

@@ -385,3 +385,35 @@ html:has(dialog[open]) {
 .wheel-cover[data-state="active"] {
   clip-path: inset(0 0 0 0);
 }
+
+/* Experience ledger on the home page: a row fills with the colour of its role from the bottom edge, across the full window */
+.ledger-row {
+  margin-inline: calc(var(--pad) * -1);
+  padding-inline: var(--pad);
+  background-image: linear-gradient(var(--deep), var(--deep));
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 100% 0;
+  transition:
+    background-size 0.5s var(--ease),
+    color 0.3s;
+}
+.ledger-sub {
+  opacity: 0.6;
+  transition: opacity 0.3s;
+}
+@media (hover: hover) {
+  .ledger-row:hover,
+  .ledger-row:focus-visible {
+    background-size: 100% 100%;
+    color: var(--color-paper);
+  }
+  .ledger-row:hover .ledger-num,
+  .ledger-row:focus-visible .ledger-num {
+    color: var(--bright);
+  }
+  .ledger-row:hover .ledger-sub,
+  .ledger-row:focus-visible .ledger-sub {
+    opacity: 1;
+  }
+}

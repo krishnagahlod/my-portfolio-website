@@ -1,8 +1,17 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { person } from "@/content";
+
+// Every section has its own page. Contact is left off the narrowest screens, because every page ends with it.
+const items: { text: string; href: string; wide?: boolean }[] = [
+  { text: "Work", href: "/work" },
+  { text: "Experience", href: "/experience" },
+  { text: "About", href: "/about" },
+  { text: "Contact", href: "/contact", wide: true },
+  { text: "Résumé", href: "/resume" },
+];
 
 /**
  * White text with difference blending stays readable over every section colour.
@@ -10,6 +19,7 @@ import { person } from "@/content";
  * On phones it returns as a solid strip, because blended text over body text cannot be read at that size.
  */
 export default function Nav() {
+  const path = usePathname();
   const [bar, setBar] = useState({ away: false, solid: false });
   useEffect(() => {
     let last = window.scrollY;
@@ -39,18 +49,11 @@ export default function Nav() {
         <span className="max-sm:hidden">Krishna Gahlod</span>
       </Link>
       <nav aria-label="Primary" className="pointer-events-auto flex items-center gap-4 text-[0.95rem] sm:gap-8">
-        <Link href="/work" className="link py-2">
-          Work
-        </Link>
-        <Link href="/#experience" className="link py-2">
-          Experience
-        </Link>
-        <Link href="/#contact" className="link py-2">
-          Contact
-        </Link>
-        <a href={person.resume} target="_blank" rel="noopener" className="link py-2">
-          Résumé
-        </a>
+        {items.map((item) => (
+          <Link key={item.href} href={item.href} aria-current={path.startsWith(item.href) ? "page" : undefined} className={"link py-2 aria-[current]:font-medium" + (item.wide ? " max-sm:hidden" : "")}>
+            {item.text}
+          </Link>
+        ))}
       </nav>
     </header>
   );

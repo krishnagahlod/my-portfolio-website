@@ -9,7 +9,7 @@ const links: { label: string; text: string; href: string; external?: boolean }[]
   { label: "Email", text: "Write me a message", href: `mailto:${person.email}` },
   { label: "LinkedIn", text: "Connect with me", href: person.linkedin, external: true },
   { label: "GitHub", text: "Read the code", href: person.github, external: true },
-  { label: "Résumés", text: "Four versions, by role", href: "/#roles" },
+  { label: "Résumés", text: "Four versions, by role", href: "/resume" },
 ];
 
 /**
