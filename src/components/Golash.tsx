@@ -133,16 +133,24 @@ export default function Golash() {
                   type="button"
                   aria-pressed={i === active}
                   onClick={(e) => choose(i, e.currentTarget)}
-                  className="flex w-full items-center gap-4 py-4 text-left transition-opacity duration-300"
-                  style={{ opacity: i === active ? 1 : 0.42 }}
+                  className={"flex w-full items-center gap-4 py-4 text-left transition-opacity duration-300" + (i === active ? "" : " md:opacity-[0.42]")}
                 >
                   <span
                     aria-hidden
                     className="h-3.5 w-3.5 shrink-0 transition-colors duration-300"
                     style={{ background: i === active ? a.color : "transparent", boxShadow: `inset 0 0 0 1.5px ${a.color}` }}
                   />
-                  <span className="t-big font-medium">{a.name}</span>
-                  {a.caseStudy && <span className="t-small ml-auto">Case study</span>}
+                  <span className="min-w-0">
+                    <span className="t-big block font-medium">{a.name}</span>
+                    {i !== active && <span className="t-small mt-1 block text-dim md:hidden">{a.tagline}</span>}
+                  </span>
+                  {a.caseStudy && <span className="t-small ml-auto max-md:hidden">Case study</span>}
+                  {/* Phones: a closed app still shows its cover, so all five are seen without tapping */}
+                  {i !== active && (
+                    <span className="relative ml-auto aspect-[16/9] w-28 shrink-0 overflow-hidden md:hidden">
+                      <Image src={a.shot} alt="" fill sizes="112px" className="object-cover" />
+                    </span>
+                  )}
                 </button>
 
                 {/* Phones: the picture and the details open right here, under the name that was tapped */}

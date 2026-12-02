@@ -66,10 +66,10 @@ export default function Work() {
           {shared.map(([tool, count]) => (
             <li key={tool} className="grid grid-cols-12 items-center gap-x-6">
               <span className="t-lead col-span-5 font-medium md:col-span-3">{tool}</span>
-              <span className="col-span-5 md:col-span-8">
+              <span className="col-span-4 md:col-span-8">
                 <span className="block h-3 bg-paper" style={{ width: `${(count / projects.length) * 100}%` }} />
               </span>
-              <span className="t-small col-span-2 text-right tabular-nums text-dim md:col-span-1">
+              <span className="t-small col-span-3 whitespace-nowrap text-right tabular-nums text-dim md:col-span-1">
                 {count} of {projects.length}
               </span>
             </li>

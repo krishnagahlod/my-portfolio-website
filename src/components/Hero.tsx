@@ -1,37 +1,13 @@
 "use client";
 
-import { AnimatePresence, animate, motion, useMotionValue, useScroll, useTransform } from "motion/react";
+import { motion, useScroll, useTransform } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { person } from "@/content";
 import Portrait from "./Portrait";
 import { IN_OUT, Lines, OUT } from "./motion";
 
-// The loader plays once per full page load, not on every return to the home page.
+// The longer wait applies once per full page load, while the opening sheet (Intro) is still over the page.
 let played = false;
-
-function Loader() {
-  const count = useMotionValue(0);
-  const shown = useTransform(count, (v) => Math.round(v));
-  useEffect(() => {
-    const controls = animate(count, 100, { duration: 1.5, ease: IN_OUT });
-    return () => controls.stop();
-  }, [count]);
-  return (
-    <motion.div
-      className="wrap fixed inset-0 z-[100] flex flex-col justify-between bg-black py-6 text-paper"
-      exit={{ y: "-100%" }}
-      transition={{ duration: 0.9, ease: IN_OUT }}
-    >
-      <p className="text-[0.95rem] font-medium tracking-tight">Krishna Gahlod</p>
-      <div className="flex items-end justify-between">
-        <p className="t-small text-dim">Portfolio, 2026</p>
-        <motion.p className="t-mega tabular-nums" aria-hidden>
-          {shown}
-        </motion.p>
-      </div>
-    </motion.div>
-  );
-}
 
 export function MumbaiTime() {
   const [time, setTime] = useState("");
@@ -47,16 +23,10 @@ export function MumbaiTime() {
 
 export default function Hero() {
   const [first] = useState(!played);
-  const [loading, setLoading] = useState(first);
   useEffect(() => {
-    if (!first) return;
-    const id = setTimeout(() => {
-      played = true;
-      setLoading(false);
-    }, 1750);
-    return () => clearTimeout(id);
-  }, [first]);
-  const delay = first ? 2.05 : 0.25;
+    played = true;
+  }, []);
+  const delay = first ? 1.15 : 0.25;
 
   // As the hero scrolls away, the headline and the portrait drift apart.
   const ref = useRef<HTMLElement>(null);
@@ -66,7 +36,6 @@ export default function Hero() {
 
   return (
     <section ref={ref} className="wrap relative flex min-h-[100svh] flex-col justify-end overflow-hidden pb-7 pt-28">
-      <AnimatePresence>{loading && <Loader />}</AnimatePresence>
 
       {/* The figure stands on the rule above the meta row */}
       <motion.div
