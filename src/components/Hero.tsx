@@ -41,7 +41,9 @@ export default function Hero() {
       <motion.div
         className="absolute right-[var(--pad)] aspect-[1000/1190] max-md:top-20 max-md:w-[62vw] md:bottom-[5.25rem] md:h-[min(76svh,48vw)]"
         style={{ y: portraitY }}
-        initial={{ clipPath: "inset(100% 0 0 0)" }}
+        // On a full page load the portrait is in the page from the first paint, under the opening sheet, so it is not held back by scripts.
+        // It only wipes in on a return to the home page from another page.
+        initial={first ? false : { clipPath: "inset(100% 0 0 0)" }}
         animate={{ clipPath: "inset(0% 0 0 0)" }}
         transition={{ duration: 1.3, ease: IN_OUT, delay: delay + 0.05 }}
       >
