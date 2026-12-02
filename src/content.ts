@@ -242,7 +242,7 @@ export const projects: Project[] = [
       "Students search across disconnected job boards, newsletters and community channels. The volume is high and the signal is low, so a promising opportunity is often buried before a student knows it exists.",
     built: [
       "Opportunity OS pulls opportunities into one place and scores each one from 0 to 100 against the student's resume, so the feed opens with what deserves an application first.",
-      "Around the feed sit the tools that turn discovery into action: an application tracker, an action plan for each opportunity, cold outreach drafts, a calendar feed and a daily digest by email and Telegram.",
+      "Around the feed sit the tools that turn discovery into action: an application tracker, an action plan for each opportunity, cold outreach drafts, a calendar feed and a daily digest by email and Telegram. The digest is built and has run, and is paused for now.",
     ],
     decisions: [
       { title: "The scraped link always wins", text: "Fields written by the model never replace the apply link that was scraped, because text on a page can plant a different link. Extractions the model is not confident about are ignored." },
@@ -263,7 +263,7 @@ export const projects: Project[] = [
         ],
       },
       { title: "Learn from behaviour", text: "Saves, dismissals and applications feed back into the ranking, which raised user matches by 15%." },
-      { title: "Deliver", text: "Digests go out through Resend and the Telegram API on a schedule.", list: ["Email through Resend", "Telegram"] },
+      { title: "Deliver", text: "A scheduled digest goes out through Resend and the Telegram API. It is built and has run in production, and is paused for now.", list: ["Email through Resend", "Telegram"] },
       { title: "Keep the bill small", text: "Scheduled runs on GitHub Actions keep API spend to a minimum." },
     ],
     gallery: [{ src: "/img/opportunity-old.webp", caption: "An earlier version of the home page" }],
