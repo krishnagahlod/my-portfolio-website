@@ -2,7 +2,7 @@
 
 import { motion, useMotionValueEvent, useScroll, useSpring, useTransform, type MotionValue } from "motion/react";
 import { useRef, useState } from "react";
-import { wheel, type Project } from "@/content";
+import { projects, wheel, type Project } from "@/content";
 import Cover from "./Cover";
 import { PageLink } from "./Curtain";
 import { useLive } from "./Live";
@@ -40,7 +40,7 @@ export default function Wheel() {
   const current = wheel[active];
   const badge = useCursorBadge();
 
-  // The cover opens the live site in a window over the page.
+  // The cover opens the case study, like the title. The live site has its own link under the cover.
   const live = useCursorBadge();
   const open = useLive();
   const embeds = current.live?.some((s) => s.embed);
@@ -71,7 +71,7 @@ export default function Wheel() {
           </div>
 
           <div className="col-span-5">
-            <div className={`relative aspect-[16/11] w-full transition-transform duration-500 ${current.live ? "hover:scale-[1.03]" : ""}`} {...live.bind}>
+            <div className="relative aspect-[16/9] w-full transition-transform duration-500 hover:scale-[1.03]" {...live.bind}>
               {wheel.map((p, i) => (
                 <div
                   key={p.slug}
@@ -82,19 +82,10 @@ export default function Wheel() {
                   <Cover project={p} sizes="40vw" play={i === active} />
                 </div>
               ))}
-              {current.live && (
-                <>
-                  <button
-                    type="button"
-                    className="absolute inset-0 z-10"
-                    aria-label={embeds ? `Explore ${current.name} live` : `Open ${current.name} in a new tab`}
-                    onClick={(e) => open({ title: current.name, sites: current.live!, poster: current.cover, ground: current.deep }, e.currentTarget)}
-                  />
-                  <CursorBadge x={live.x} y={live.y} on={live.on}>
-                    {embeds ? "Explore live" : "Open the site"}
-                  </CursorBadge>
-                </>
-              )}
+              <PageLink href={`/work/${current.slug}`} colour={current.deep} className="absolute inset-0 z-10" aria-label={`${current.name}: open the case study`} tabIndex={-1} />
+              <CursorBadge x={live.x} y={live.y} on={live.on}>
+                Open case study
+              </CursorBadge>
             </div>
             <div className="mt-6 grid grid-cols-2 gap-x-6" aria-live="polite">
               <div className="t-small">
@@ -103,10 +94,15 @@ export default function Wheel() {
                   {current.role}, {current.when}
                 </p>
               </div>
-              <p className="t-small text-right">
+              <p className="t-small flex flex-wrap justify-end gap-x-6 gap-y-1 self-start">
                 <PageLink href={`/work/${current.slug}`} colour={current.deep} className="link">
                   Open the case study
                 </PageLink>
+                {current.live && (
+                  <button type="button" className="link" onClick={(e) => open({ title: current.name, sites: current.live!, poster: current.cover, ground: current.deep }, e.currentTarget)}>
+                    {embeds ? "Explore it live" : "Open the live site"}
+                  </button>
+                )}
               </p>
             </div>
           </div>
@@ -114,6 +110,9 @@ export default function Wheel() {
           <p className="t-small absolute bottom-7 left-[var(--pad)] tabular-nums">
             {active + 1} of {n}
           </p>
+          <PageLink href="/work" className="link t-small absolute bottom-7 right-[var(--pad)]">
+            See all {projects.length} projects
+          </PageLink>
         </div>
       </motion.div>
 
@@ -126,7 +125,7 @@ export default function Wheel() {
           {wheel.map((p) => (
             <li key={p.slug} className="w-[82vw] max-w-[30rem] shrink-0 snap-start">
               <PageLink href={`/work/${p.slug}`} colour={p.deep} className="block">
-                <div className="relative aspect-[16/11] overflow-hidden" style={{ background: p.deep }}>
+                <div className="relative aspect-[16/9] overflow-hidden" style={{ background: p.deep }}>
                   <Cover project={p} sizes="100vw" play={false} />
                 </div>
                 <h3 className="t-huge mt-5">{p.name}</h3>
@@ -137,6 +136,11 @@ export default function Wheel() {
             </li>
           ))}
         </ul>
+        <p className="t-small mt-6">
+          <PageLink href="/work" className="link">
+            See all {projects.length} projects
+          </PageLink>
+        </p>
       </div>
     </section>
   );

@@ -53,55 +53,36 @@ export default async function CaseStudy({ params }: PageProps<"/work/[slug]">) {
   if (index < 0) notFound();
   const project = projects[index];
   const next = projects[(index + 1) % projects.length];
+  const prev = projects[(index + projects.length - 1) % projects.length];
   // The live window is offered when at least one of the project's sites can be shown in a frame.
   const offer = project.live?.some((s) => s.embed) ? { title: project.name, sites: project.live, poster: project.cover, ground: project.deep } : null;
 
   return (
     <article>
-      <header className="wrap pb-[clamp(2rem,4vw,3.5rem)] pt-[clamp(8rem,16vw,13rem)] text-paper" style={{ background: project.deep }}>
-        <p className="t-small" style={{ color: project.bright }}>
-          {project.kind}
+      <header className="wrap pb-[clamp(2rem,4vw,3.5rem)] pt-[clamp(6.5rem,10vw,8.5rem)] text-paper" style={{ background: project.deep }}>
+        <p className="t-small flex flex-wrap gap-x-6 gap-y-1">
+          <PageLink href="/work" className="link">
+            All work
+          </PageLink>
+          <span style={{ color: project.bright }}>{project.kind}</span>
         </p>
         <h1 className="t-mega mt-4">
           <Lines onView={false} delay={0.45} lines={[project.name]} />
         </h1>
-        <p className="t-big mt-8 max-w-[34ch]">{project.summary}</p>
-
-        <dl className="rule t-small mt-[clamp(2.5rem,5vw,4.5rem)] grid grid-cols-2 gap-x-6 gap-y-6 pt-5 md:grid-cols-12">
-          <div className="md:col-span-3">
-            <dt style={{ color: project.bright }}>Role</dt>
-            <dd className="t-body mt-1">{project.role}</dd>
-          </div>
-          <div className="md:col-span-2">
-            <dt style={{ color: project.bright }}>When</dt>
-            <dd className="t-body mt-1">{project.when}</dd>
-            {project.stage && <dd className="t-body opacity-70">{project.stage.label}</dd>}
-          </div>
-          <div className="col-span-2 md:col-span-4">
-            <dt style={{ color: project.bright }}>Built with</dt>
-            <dd className="t-body mt-1">{project.stack.join(", ")}</dd>
-          </div>
-          <div className="col-span-2 md:col-span-3">
-            <dt style={{ color: project.bright }}>See it</dt>
-            <dd className="t-body mt-1 grid gap-1">
-              {project.live ? (
-                project.live.map((l, i) =>
-                  l.embed && offer ? (
-                    <LiveTrigger key={l.url} offer={{ ...offer, index: i }} className="link justify-self-start text-left">
-                      Explore {l.label} live
-                    </LiveTrigger>
-                  ) : (
-                    <a key={l.url} href={l.url} target="_blank" rel="noopener noreferrer" className="link justify-self-start">
-                      {l.label}
-                    </a>
-                  ),
-                )
-              ) : (
-                <span>Not hosted publicly</span>
-              )}
-            </dd>
-          </div>
-        </dl>
+        {/* The summary and the proof sit side by side, so both are read before any scrolling */}
+        <div className="mt-8 grid gap-x-8 gap-y-10 md:grid-cols-12">
+          <p className="t-big max-w-[34ch] md:col-span-7">{project.summary}</p>
+          <dl className="grid grid-cols-2 gap-x-6 gap-y-6 self-end md:col-span-5">
+            {project.numbers.map((n) => (
+              <div key={n.label}>
+                <dd className="text-[clamp(1.75rem,3.2vw,3.25rem)] font-medium leading-none tracking-[-0.04em] tabular-nums" style={{ color: project.bright }}>
+                  {n.value}
+                </dd>
+                <dt className="t-small mt-2 max-w-[24ch] opacity-80">{n.label}</dt>
+              </div>
+            ))}
+          </dl>
+        </div>
       </header>
 
       <div className="wrap pb-[clamp(3rem,6vw,5rem)]" style={{ background: project.deep }}>
@@ -135,7 +116,41 @@ export default async function CaseStudy({ params }: PageProps<"/work/[slug]">) {
             <Cover project={project} sizes="100vw" />
           </div>
         )}
-      </div>
+        <dl className="rule t-small mt-[clamp(2rem,4vw,3.5rem)] text-paper grid grid-cols-2 gap-x-6 gap-y-6 pt-5 md:grid-cols-12">
+          <div className="md:col-span-3">
+            <dt style={{ color: project.bright }}>Role</dt>
+            <dd className="t-body mt-1">{project.role}</dd>
+          </div>
+          <div className="md:col-span-2">
+            <dt style={{ color: project.bright }}>When</dt>
+            <dd className="t-body mt-1">{project.when}</dd>
+            {project.stage && <dd className="t-body opacity-70">{project.stage.label}</dd>}
+          </div>
+          <div className="col-span-2 md:col-span-4">
+            <dt style={{ color: project.bright }}>Built with</dt>
+            <dd className="t-body mt-1">{project.stack.join(", ")}</dd>
+          </div>
+          <div className="col-span-2 md:col-span-3">
+            <dt style={{ color: project.bright }}>See it</dt>
+            <dd className="t-body mt-1 grid gap-1">
+              {project.live ? (
+                project.live.map((l, i) =>
+                  l.embed && offer ? (
+                    <LiveTrigger key={l.url} offer={{ ...offer, index: i }} className="link justify-self-start text-left">
+                      Explore {l.label} live
+                    </LiveTrigger>
+                  ) : (
+                    <a key={l.url} href={l.url} target="_blank" rel="noopener noreferrer" className="link justify-self-start">
+                      {l.label}
+                    </a>
+                  ),
+                )
+              ) : (
+                <span>Not hosted publicly</span>
+              )}
+            </dd>
+          </div>
+        </dl>      </div>
 
       <div className="wrap pb-[clamp(4rem,9vw,8rem)]">
         <Row title="The problem">
@@ -160,17 +175,6 @@ export default async function CaseStudy({ params }: PageProps<"/work/[slug]">) {
               </li>
             ))}
           </ol>
-        </Row>
-
-        <Row title="In numbers">
-          <dl className="grid grid-cols-2 gap-x-8 gap-y-10">
-            {project.numbers.map((n) => (
-              <div key={n.label}>
-                <dd className="t-mega tabular-nums">{n.value}</dd>
-                <dt className="t-body mt-2 max-w-[24ch] text-mute">{n.label}</dt>
-              </div>
-            ))}
-          </dl>
         </Row>
 
         {project.stage && (
@@ -242,13 +246,27 @@ export default async function CaseStudy({ params }: PageProps<"/work/[slug]">) {
         )}
       </div>
 
-      <PageLink href={`/work/${next.slug}`} colour={next.deep} className="wrap block bg-black py-[clamp(4rem,9vw,8rem)] text-paper">
-        <p className="t-small text-dim">Next project</p>
-        <p className="t-mega mt-4">
-          <Lines lines={[next.name]} />
+      <nav aria-label="More projects" className="bg-black text-paper">
+        <div className="grid md:grid-cols-2">
+          {(
+            [
+              ["Previous project", prev],
+              ["Next project", next],
+            ] as const
+          ).map(([label, p]) => (
+            <PageLink key={label} href={`/work/${p.slug}`} colour={p.deep} className={"wrap block py-[clamp(3rem,7vw,6rem)]" + (p === next ? " max-md:order-first" : "")}>
+              <p className="t-small text-dim">{label}</p>
+              <p className="t-huge mt-4">{p.name}</p>
+              <p className="t-body mt-4 max-w-[40ch] text-dim">{p.summary}</p>
+            </PageLink>
+          ))}
+        </div>
+        <p className="wrap t-small pb-10">
+          <PageLink href="/work" className="link">
+            See all {projects.length} projects
+          </PageLink>
         </p>
-        <p className="t-lead mt-5 max-w-[44ch] text-dim">{next.summary}</p>
-      </PageLink>
+      </nav>
     </article>
   );
 }

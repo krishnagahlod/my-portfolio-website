@@ -39,7 +39,7 @@ export default function Nav() {
         <span className="max-sm:hidden">Krishna Gahlod</span>
       </Link>
       <nav aria-label="Primary" className="pointer-events-auto flex items-center gap-4 text-[0.95rem] sm:gap-8">
-        <Link href="/#work" className="link py-2">
+        <Link href="/work" className="link py-2">
           Work
         </Link>
         <Link href="/#experience" className="link py-2">

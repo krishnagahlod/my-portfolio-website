@@ -4,5 +4,5 @@ import { projects } from "@/content";
 const base = "https://krishna-gahlod.golash.in";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  return [{ url: base }, ...projects.map((p) => ({ url: base + "/work/" + p.slug }))];
+  return [{ url: base }, { url: base + "/work" }, ...projects.map((p) => ({ url: base + "/work/" + p.slug }))];
 }

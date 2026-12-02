@@ -33,7 +33,7 @@ export const golashApps: GolashApp[] = [
     tagline: "Get shortlisted. Then walk in prepared.",
     what: "An AI interviewer that pushes back, plus a resume audit against the role you want.",
     url: "https://internprep-ai.golash.in",
-    shot: "/img/app-internprep.webp",
+    shot: "/img/cover-internprep-ai.webp",
     tour: "/tour/internprep.mp4",
     film: "/film/internprep.mp4",
     caseStudy: "internprep-ai",
@@ -48,7 +48,7 @@ export const golashApps: GolashApp[] = [
     tagline: "High-fit opportunities, before they close.",
     what: "Internships, jobs, hackathons and fellowships in one feed, each scored against your resume.",
     url: "https://opportunity-os.golash.in",
-    shot: "/img/app-opportunities.webp",
+    shot: "/img/cover-opportunity-os.webp",
     tour: "/tour/opportunities.mp4",
     film: "/film/opportunity-os.mp4",
     caseStudy: "opportunity-os",
@@ -63,8 +63,9 @@ export const golashApps: GolashApp[] = [
     tagline: "From case brief to final deck, faster.",
     what: "A coach for case competitions that guides a team from the brief to the deck without writing the answer for them.",
     url: "https://finalist.golash.in",
-    shot: "/img/app-finalist.webp",
+    shot: "/img/cover-finalist.webp",
     tour: "/tour/finalist.mp4",
+    film: "/film/finalist.mp4",
   },
   {
     name: "OnTrack",
@@ -72,8 +73,9 @@ export const golashApps: GolashApp[] = [
     tagline: "Never miss a deadline.",
     what: "Deadlines, reminders, timetable and attendance on your phone, with a shared setup for class reps.",
     url: "https://ontrack.golash.in",
-    shot: "/img/app-ontrack.webp",
+    shot: "/img/cover-ontrack.webp",
     tour: "/tour/ontrack.mp4",
+    film: "/film/ontrack.mp4",
   },
   {
     name: "Attempt",
@@ -81,8 +83,9 @@ export const golashApps: GolashApp[] = [
     tagline: "Turn any exam PDF into a real timed test.",
     what: "Upload a past paper and sit it as a timed computer-based test. The PDF and your score stay on your device.",
     url: "https://attempt.golash.in",
-    shot: "/img/app-attempt.webp",
+    shot: "/img/cover-attempt.webp",
     tour: "/tour/attempt.mp4",
+    film: "/film/attempt.mp4",
   },
 ];
 
@@ -130,7 +133,7 @@ export const projects: Project[] = [
       "Free tools and five apps for Indian college students, built by a student. I design, build and run all of it.",
     live: [{ label: "golash.in", url: "https://golash.in" }],
     stack: ["Next.js 16", "React 19", "TypeScript", "Cloudflare Workers", "Supabase", "Neon Postgres", "Vercel"],
-    cover: "/img/golash-home.webp",
+    cover: "/img/cover-golash.webp",
     tour: "/tour/golash.mp4",
     film: "/film/golash.mp4",
     numbers: [
@@ -171,7 +174,7 @@ export const projects: Project[] = [
       "A placement preparation platform where an AI interviewer pushes back, runs full case interviews and ends with a written report.",
     live: [{ label: "internprep-ai.golash.in", url: "https://internprep-ai.golash.in" }],
     stack: ["Next.js 16", "FastAPI", "Supabase", "pgvector", "Gemini", "Groq", "Render", "Vercel", "PostHog", "Sentry"],
-    cover: "/img/app-internprep.webp",
+    cover: "/img/cover-internprep-ai.webp",
     tour: "/tour/internprep.mp4",
     film: "/film/internprep.mp4",
     numbers: [
@@ -211,7 +214,7 @@ export const projects: Project[] = [
       "Internships, jobs, hackathons and fellowships from 50+ career networks in one feed, each scored against your resume.",
     live: [{ label: "opportunity-os.golash.in", url: "https://opportunity-os.golash.in" }],
     stack: ["Next.js 16", "Supabase", "n8n", "Docker", "Gemini", "Llama 3.3", "Zod", "Resend", "Telegram API", "GitHub Actions"],
-    cover: "/img/app-opportunities.webp",
+    cover: "/img/cover-opportunity-os.webp",
     tour: "/tour/opportunities.mp4",
     film: "/film/opportunity-os.mp4",
     numbers: [
@@ -252,7 +255,7 @@ export const projects: Project[] = [
       { label: "app.tarashio.com", url: "https://app.tarashio.com" },
     ],
     stack: ["Next.js 16", "React 19", "TypeScript", "Tailwind CSS", "Supabase", "PostHog", "Sentry", "Resend", "Vercel"],
-    cover: "/img/tarashio-home.webp",
+    cover: "/img/cover-tarashio.webp",
     tour: "/tour/tarashio.mp4",
     film: "/film/tarashio.mp4",
     numbers: [
@@ -297,7 +300,7 @@ export const projects: Project[] = [
       "Say what you want from your money in one sentence. Stock Scout finds Nifty 500 companies that fit, explains each one in everyday words and splits your budget into whole shares.",
     live: [{ label: "stockscout-five.vercel.app", url: "https://stockscout-five.vercel.app" }],
     stack: ["Next.js 16", "React 19", "TypeScript", "Supabase", "Postgres", "Python", "pandas", "GitHub Actions", "Vercel"],
-    cover: "/img/stockscout-home.webp",
+    cover: "/img/cover-stock-scout.webp",
     film: "/film/stock-scout.mp4",
     numbers: [
       { value: "500+", label: "Nifty 500 companies refreshed every weeknight" },
@@ -330,7 +333,7 @@ export const projects: Project[] = [
       "A selection portal for a plank endurance league. The webcam judges form and time in real time, with no server compute at all.",
     live: [{ label: "plank-pro.vercel.app", url: "https://plank-pro.vercel.app/", embed: true, allow: "camera" }],
     stack: ["Next.js", "TensorFlow.js", "MoveNet Lightning", "Supabase", "Vercel Edge"],
-    cover: "/img/plank-home.webp",
+    cover: "/img/cover-plank-pro.webp",
     film: "/film/plank-pro.mp4",
     numbers: [
       { value: "30+", label: "frames per second in the browser" },
@@ -369,7 +372,7 @@ export const projects: Project[] = [
       { label: "GreenScore calculator", url: "https://gymkhana.iitb.ac.in/~sustainabilitycell/green-score", embed: true },
     ],
     stack: ["React", "Flask", "RAG", "MiniLM embeddings", "Llama 3.3", "Gemini", "Streamlit", "Supabase"],
-    cover: "/img/suscell-live.webp",
+    cover: "/img/cover-sustainability-cell.webp",
     tour: "/tour/suscell.mp4",
     film: "/film/sustainability-cell.mp4",
     numbers: [
@@ -404,7 +407,7 @@ export const projects: Project[] = [
       "The official site of the Hostel Affairs Council, which looks after 21 residence halls and 13,000+ residents at IIT Bombay. It is built around what students come to do, and the next council can update it without touching code.",
     live: [{ label: "Hostel Affairs site", url: "https://gymkhana.iitb.ac.in/~hostelaffairs/", embed: true }],
     stack: ["Next.js", "React", "Tailwind CSS", "Framer Motion", "cmdk", "JSON content files"],
-    cover: "/img/hostelaffairs-home.webp",
+    cover: "/img/cover-hostel-affairs.webp",
     tour: "/tour/hostelaffairs.mp4",
     film: "/film/hostel-affairs.mp4",
     numbers: [

@@ -13,7 +13,7 @@ import { IN_OUT, Lines } from "./motion";
 const deepOf = (slug: string) => projects.find((p) => p.slug === slug)?.deep;
 
 function Shot({ app }: { app: GolashApp }) {
-  const alt = `${app.name} home page`;
+  const alt = `${app.name} cover`;
   const sizes = "(max-width: 768px) 100vw, 56vw";
   const video = app.film ?? app.tour;
   return video ? <Tour src={video} poster={app.shot} alt={alt} sizes={sizes} film={app.film ? { ground: app.color, name: app.name } : undefined} /> : <Image src={app.shot} alt={alt} fill sizes={sizes} className="object-cover object-top" />;
@@ -135,7 +135,7 @@ export default function Golash() {
                         target="_blank"
                         rel="noopener noreferrer"
                         aria-label={`Open ${a.name} in a new tab`}
-                        className="relative block aspect-[16/10] w-full overflow-hidden"
+                        className="relative block aspect-[16/9] w-full overflow-hidden"
                         style={{ background: a.color }}
                       >
                         <div className="absolute inset-2">
@@ -170,7 +170,7 @@ export default function Golash() {
             target="_blank"
             rel="noopener noreferrer"
             aria-label={`Open ${app.name} in a new tab`}
-            className="relative block aspect-[16/10] w-full overflow-hidden"
+            className="relative block aspect-[16/9] w-full overflow-hidden"
             style={{ rotateX: tiltX, rotateY: tiltY }}
             animate={{ backgroundColor: app.color }}
             whileHover={{ scale: 1.025 }}
