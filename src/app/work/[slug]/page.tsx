@@ -196,17 +196,30 @@ export default async function CaseStudy({ params }: PageProps<"/work/[slug]">) {
         </section>
 
 
-        {project.decisions && (
-          <Row title="Decisions I made">
-            <ul>
-              {project.decisions.map((d, i) => (
-                <li key={d.title} className={`grid gap-x-6 gap-y-1 py-5 sm:grid-cols-12 ${i > 0 ? "rule" : "pt-0"}`}>
-                  <h3 className="t-lead font-medium sm:col-span-5">{d.title}</h3>
-                  <p className="t-body text-mute sm:col-span-7">{d.text}</p>
-                </li>
-              ))}
-            </ul>
-          </Row>
+        {(
+          [
+            ["Decisions I made", project.decisions],
+            ["What broke, and how I know it works", project.tested],
+          ] as const
+        ).map(
+          ([title, items]) =>
+            items && (
+              <Row key={title} title={title}>
+                <ul>
+                  {items.map((d, i) => (
+                    <li key={d.title} className={`grid gap-x-6 gap-y-1 py-5 sm:grid-cols-12 ${i > 0 ? "rule" : "pt-0"}`}>
+                      <h3 className="t-lead font-medium sm:col-span-5">{d.title}</h3>
+                      <p className="t-body text-mute sm:col-span-7">{d.text}</p>
+                    </li>
+                  ))}
+                </ul>
+                {title !== "Decisions I made" && project.writing && (
+                  <PageLink href={"/writing/" + project.writing} className="link t-body mt-4 inline-block font-medium">
+                    Read how I test it
+                  </PageLink>
+                )}
+              </Row>
+            ),
         )}
 
         {project.stage && (

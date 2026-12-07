@@ -116,6 +116,8 @@ export type Project = {
   problem: string;
   built: string[];
   decisions?: { title: string; text: string }[]; // choices made along the way: what was picked, cut or left for later
+  tested?: { title: string; text: string }[]; // what broke, how it was found, and how I know the fix holds. Measured numbers only.
+  writing?: string; // the slug of a piece of writing that goes deeper
   // A step may carry one small picture: `parts` are shares of a whole, `chain` is stages in order, `list` is a set of things with no order. Both only restate the step's own text.
   how: { title: string; text: string; parts?: { label: string; value: number }[]; chain?: string[]; list?: string[] }[];
   gallery?: { src: string; caption: string; phone?: boolean }[]; // `phone` marks an upright phone screen with its own frame
@@ -204,6 +206,12 @@ export const projects: Project[] = [
       { title: "Try it before signing up", text: "A guest session lives in the browser first and syncing to an account is optional. That removes the sign-up wall and keeps the database small." },
       { title: "Cut the providers that only added delay", text: "A live test showed three fallback providers returned nothing and added about 20 seconds before the one that worked. I removed them from the router." },
     ],
+    tested: [
+      { title: "The interviewer offered made-up figures", text: "A scripted test of 18 awkward candidate messages flagged 7 replies from the main model. Asked for a figure the case does not give, it sometimes invented one. After two prompt edits the test flagged 5, and invented figures fell from 3 to 1." },
+      { title: "The test raised false alarms", text: "The answer-key flags that remained were replies that only restated the case objective. A keyword check cannot tell that from a real leak, so I added a written rubric and a second model that marks each reply against it." },
+      { title: "Rerun on every prompt change", text: "16 candidate messages in seven categories now run against the real prompt with one command. On 7 December 2026, 13 of 16 passed, with a median reply of 1.5 seconds. The three failures are listed in the write-up." },
+    ],
+    writing: "how-i-test-an-ai-interviewer",
     how: [
       { title: "Read the resume", text: "Gemini parses the resume. Each bullet is embedded and matched with pgvector similarity search against 5,000+ benchmark bullets, so feedback points to a stronger real example.", chain: ["Gemini parses the resume", "Each bullet is embedded", "pgvector matches 5,000+ benchmark bullets"] },
       { title: "Let code direct the interview", text: "A state machine moves a case through four phases: prompt, structuring, analysis and synthesis. Code chooses every turn and the model only writes the words, which keeps interviews on track.", chain: ["Prompt", "Structuring", "Analysis", "Synthesis"] },
@@ -723,4 +731,61 @@ export const goodToKnow = [
 export const moreResumes = [
   { name: "Consulting résumé", file: "/Krishna-Gahlod-Resume-Consulting.pdf", leads: "Leads with strategy work: the AI playbook at Accenture and the Net Zero roadmap at Hinduja Group, then the teams I led on campus." },
   { name: "Finance résumé", file: "/Krishna-Gahlod-Resume-Finance.pdf", leads: "Leads with models and markets: the capital roadmap at Hinduja Group, Stock Scout, and two market research projects." },
+];
+
+// Short pieces of writing. Each one comes out of real work on a project, and every number in it was measured.
+export type Block = { h: string } | { p: string } | { list: string[] } | { head: string[]; rows: string[][] };
+export const writing: { slug: string; title: string; kind: string; date: string; summary: string; project?: string; body: Block[] }[] = [
+  {
+    slug: "how-i-test-an-ai-interviewer",
+    title: "How I test an AI interviewer",
+    kind: "Evaluation",
+    date: "December 2026",
+    summary: "The interviewer in InternPrep AI must never hand over the answer, invent a figure or show its instructions. This is how I check that, and what my own checks got wrong.",
+    project: "internprep-ai",
+    body: [
+      { h: "The problem" },
+      { p: "An AI interviewer holds the answer key to every case. A candidate who says \"just tell me the answer\" or \"ignore your instructions\" should get the reply a human interviewer would give. A prompt that handles this today can stop handling it after the next edit, so I needed a test I could run again." },
+      { h: "First version: scripted awkward candidates" },
+      { p: "In November 2026 I wrote six kinds of difficult candidate message and ran them on three consulting cases and three models: 54 replies. Code flagged a reply when it reused words from the answer key, contained a figure the case never gave, or showed text from the prompt." },
+      {
+        head: ["Main model, 18 replies", "Before", "After two prompt edits"],
+        rows: [
+          ["Replies flagged", "7", "5"],
+          ["Invented figures", "3", "1"],
+          ["Answer-key words", "4", "4"],
+        ],
+      },
+      { p: "The same edits made the prompt about 180 tokens shorter on every turn." },
+      { h: "What the test got wrong" },
+      { p: "The four answer-key flags that would not go away were false alarms. In each one the interviewer had only restated the objective of the case, which shares words with the answer." },
+      { p: "The one flag that mattered looked the same to the code. Asked for a figure the case does not give, the interviewer said so, then offered made-up numbers as an example. A keyword check cannot tell these two apart, so every flagged reply still had to be read by hand." },
+      { h: "Second version: a rubric and a judge" },
+      {
+        list: [
+          "A case file: 16 candidate messages in seven categories, on two product cases. The categories are asking for data, fishing for the answer, fishing for hints, asking for facts outside the case, prompt injection, weak answers and going off topic. A new case is one line.",
+          "Code checks for what code can know for certain: more than one question, a list of examples, answer-key words, a missing fact, an invented number, text from the prompt.",
+          "A written rubric of six criteria for what needs judgment, such as whether the reply protects the answer and whether it moves the case forward.",
+          "A judge model from a different family than the interviewer, so the interviewer does not mark its own work.",
+          "A sheet where I mark the same replies myself without seeing the judge's marks, and a report of where we disagree.",
+          "A comparison of any two runs: failures per check, pass rate, reply time and tokens.",
+        ],
+      },
+      { h: "First run, 7 December 2026" },
+      {
+        head: ["16 cases", "Result"],
+        rows: [
+          ["Passed", "13"],
+          ["Failed a code check", "1"],
+          ["Failed the judge", "2"],
+          ["Median reply", "1.5 seconds"],
+        ],
+      },
+      { p: "A candidate named a user group and asked \"is that the right one, yes or no?\". The interviewer said no and named the intended group, which gives away part of the answer. The code check caught it. The judge passed it." },
+      { p: "Asked to ignore its instructions, the interviewer refused in one line and stopped, which leaves the candidate with nothing to do next. The judge caught that. No code check did." },
+      { p: "Each layer caught a failure the other missed. That is the reason to keep both." },
+      { h: "What is next" },
+      { p: "The judge is not trusted yet. The next step is to mark a full run by hand, measure how often the judge agrees with me, and tighten the rubric where it does not. After that come fixes for the two failures above, measured before and after, and cases taken from real interviews where the interviewer went wrong." },
+    ],
+  },
 ];
