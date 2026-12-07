@@ -665,6 +665,19 @@ export const education = {
 export const roles = [
   {
     title: "AI product manager",
+    slug: "ai-product-manager",
+    also: "Also a fit for associate product manager, technical product manager and product analyst roles.",
+    // What job descriptions for this role ask for, each with where I have done it. Every line restates a fact from the case studies or the experience page.
+    asks: [
+      { ask: "Own a product from the problem to launch, then keep improving it", proof: "Founded Golash and took five apps for Indian college students from idea to launch. I design, build and run all of it.", where: "Golash", href: "/work/golash" },
+      { ask: "Work with engineers in their own language", proof: "As CTO of Tarashio I built the product from its first commit: the training engine, the app, the admin console and the launch site.", where: "Tarashio", href: "/work/tarashio" },
+      { ask: "Know how AI products fail, and design around it", proof: "At Accenture I raised the share of evaluation scenarios a 10-agent assistant passed in full from 31% to 63%, and found and fixed 2 critical vulnerabilities through an 18-attempt security assessment.", where: "Accenture", href: "/experience" },
+      { ask: "Decide what to build, what to cut and what to leave for later", proof: "At InternPrep AI a live test showed three fallback providers returned nothing and added about 20 seconds, so I removed them. At Plank Pro I deliberately deferred live coaching, server re-checks and payments.", where: "InternPrep AI", href: "/work/internprep-ai" },
+      { ask: "Measure what happens after launch", proof: "In Opportunity OS, saves, dismissals and applications feed back into the ranking, which raised user matches by 15%. PostHog and Sentry watch InternPrep AI and Tarashio in production.", where: "Opportunity OS", href: "/work/opportunity-os" },
+      { ask: "Understand users and how they really work", proof: "The Hostel Affairs site is built around what students come to do, for 13,000+ residents. At EdMe I researched and designed the app for learners preparing for UPSC, JEE and NEET.", where: "Hostel Affairs", href: "/work/hostel-affairs" },
+      { ask: "Write clearly for engineers, customers and executives", proof: "Wrote a 37-page playbook of 8 declarations and 5 practices, presented to senior leadership at Accenture. Designed a Net Zero roadmap at Hinduja Group that was reviewed by CXOs.", where: "Experience", href: "/experience" },
+      { ask: "Bring a team and its stakeholders along", proof: "Led the technical work of the Sustainability Cell, a 23-member team, and manage hosting and deployment for 15+ student councils as Institute System Administrator.", where: "Sustainability Cell", href: "/work/sustainability-cell" },
+    ],
     fit: "I find the problem, decide what to build and measure whether it worked. I have done that as a founder and as a CTO.",
     proof: [
       { n: "5 apps", text: "Founded Golash and took five apps for Indian college students from idea to launch" },
@@ -675,6 +688,19 @@ export const roles = [
   },
   {
     title: "Forward deployed engineer",
+    slug: "forward-deployed-engineer",
+    also: "Also a fit for deployment strategist, solutions engineer and AI generalist roles.",
+    asks: [
+      { ask: "Sit with the people who have the problem, and scope it", proof: "Built Plank Pro for a sports startup that needed to select athletes for a plank endurance league, and the Hostel Affairs site for the council that looks after 21 residence halls.", where: "Plank Pro", href: "/work/plank-pro" },
+      { ask: "Build with LLMs, agents and retrieval", proof: "Built a 10-agent telecom assistant on Google's CX Agent Studio at Accenture, with 0.4 second handoffs. The Sustainability Cell co-pilot finds passages by keyword and by meaning, then reranks them.", where: "Sustainability Cell", href: "/work/sustainability-cell" },
+      { ask: "Evaluate what the AI says, and put guardrails around it", proof: "Raised full passes from 31% to 63% across 16 evaluation scenarios at Accenture. At Gnaan U the AI evaluator queues every decision for human approval, and each method passes 4 gates.", where: "Experience", href: "/experience" },
+      { ask: "Ship to production and keep it running", proof: "InternPrep AI held 99% uptime through heavy inference bursts: an LLM router fails over across providers and keys, so an interview does not stop when one fails.", where: "InternPrep AI", href: "/work/internprep-ai" },
+      { ask: "Connect to the systems that already exist", proof: "Opportunity OS collects listings from 50+ career networks through a Dockerized n8n pipeline of 10 workflows, and delivers through Resend and the Telegram API.", where: "Opportunity OS", href: "/work/opportunity-os" },
+      { ask: "Work inside real limits on cost, speed and privacy", proof: "Plank Pro judges form in the browser with no server compute. The Sustainability co-pilot is sized for a 512 MB free server. At Gnaan U I benchmarked 5 image models on cost per accepted image.", where: "Plank Pro", href: "/work/plank-pro" },
+      { ask: "Explain technical work to people who are not technical", proof: "Presented the agent playbook to senior leadership at Accenture. Stock Scout explains 12 financial metrics in plain words and never gives advice.", where: "Stock Scout", href: "/work/stock-scout" },
+      { ask: "Leave behind something the client can run without you", proof: "The next Hostel Affairs council updates the site through 6 content files instead of code, and a written guide covers a deploy that never wipes the shared server.", where: "Hostel Affairs", href: "/work/hostel-affairs" },
+      { ask: "Own the outcome, not the task", proof: "At Tarashio I built the app, the engine behind it and the launch site, and I run them in production for 200+ users.", where: "Tarashio", href: "/work/tarashio" },
+    ],
     fit: "I build AI systems around a real user's problem, and I run what I build.",
     proof: [
       { n: "10 agents", text: "Built a telecom assistant on Google's CX Agent Studio at Accenture, with 0.4 second handoffs" },

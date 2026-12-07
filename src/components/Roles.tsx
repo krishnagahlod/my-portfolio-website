@@ -1,4 +1,5 @@
 import { moreResumes, roles } from "@/content";
+import { PageLink } from "./Curtain";
 import { Lines } from "./motion";
 
 /** The two roles I would like most, each with its strongest evidence and the résumé written for it, then the résumés for other roles. */
@@ -18,6 +19,7 @@ export default function Roles() {
             <div>
               <h3 className="t-huge">{role.title}</h3>
               <p className="t-lead mt-5 max-w-[40ch] text-dim">{role.fit}</p>
+              <p className="t-small mt-4 max-w-[52ch] text-dim">{role.also}</p>
             </div>
             <ul>
               {role.proof.map((p) => (
@@ -27,6 +29,10 @@ export default function Roles() {
                 </li>
               ))}
             </ul>
+            <PageLink href={"/for/" + role.slug} className="t-lead flex items-center justify-between gap-6 border border-paper/30 px-[clamp(1rem,1.6vw,1.5rem)] py-[clamp(1rem,1.4vw,1.3rem)] font-medium transition-colors duration-300 hover:bg-paper hover:text-ink">
+              <span>What the role asks for, and my proof</span>
+              <span aria-hidden>→</span>
+            </PageLink>
             <p className="t-body mt-auto text-dim">{role.resume.leads}</p>
             <a
               href={role.resume.file}
