@@ -57,7 +57,8 @@ export default function Board({ initial }: { initial: Progress }) {
   return (
     <main className="wrap bg-paper pb-[clamp(5rem,10vw,9rem)] pt-[clamp(6rem,10vw,9rem)]">
       <header className="flex flex-wrap items-end justify-between gap-6">
-        <h1 className="t-mega">Progress</h1>
+        <h1 className="t-mega">Tracker</h1>
+        <a href="/admin" className="link t-small">Back to where I stand</a>
         <p className="t-small text-mute" role="status">
           {done} of {all.length} tasks done · {state === "saved" ? "Saved on this laptop" : state === "saving" ? "Saving" : "Could not save. Is the admin folder there?"}
         </p>

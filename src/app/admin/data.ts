@@ -3,10 +3,10 @@
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 
-export type Skill = { id: string; name: string; pm: number; fde: number; level: number; have: string; gap: string; proof: string };
+export type Skill = { id: string; name: string; next?: string; pm: number; fde: number; level: number; have: string; gap: string; proof: string };
 export type Task = { id: string; title: string; doneWhen: string; status: "todo" | "doing" | "done"; count?: number; target?: number; proof: string };
 export type Track = { id: string; name: string; priority: number; tasks: Task[] };
-export type Progress = { totals: { pm: number; fde: number }; skills: Skill[]; tracks: Track[]; log: { date: string; text: string }[] };
+export type Progress = { totals: { pm: number; fde: number }; skills: Skill[]; tracks: Track[]; log: { date: string; text: string }[]; path?: { title: string; why: string; tasks: string[] }[]; moves?: { title: string; how: string }[] };
 
 // The data sits one folder above the repository, so it can never be committed or deployed.
 const file = path.join(process.cwd(), "..", "admin", "progress.json");
