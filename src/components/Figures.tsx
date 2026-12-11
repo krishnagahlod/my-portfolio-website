@@ -4,7 +4,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { Marks } from "./Marks";
 
 function Caption({ children }: { children: ReactNode }) {
-  return <p className="t-small opacity-70">{children}</p>;
+  return <p className="t-small opacity-80">{children}</p>;
 }
 
 /** Tarashio: the users it has reached, and two things the engine guarantees. */
@@ -50,12 +50,12 @@ function PipelineFigure() {
           <li key={s.name} className="relative">
             <span aria-hidden className="block h-[11px] w-[11px] rounded-full bg-current" />
             <p className="t-lead mt-3 font-medium">{s.name}</p>
-            <p className="t-small mt-1 opacity-70">{s.note}</p>
+            <p className="t-small mt-1 opacity-80">{s.note}</p>
           </li>
         ))}
       </ol>
       <div className="mt-9">
-        <Caption>51 of 69 methods mapped to topics automatically. The rest were reviewed or declined.</Caption>
+        <Caption>51 of 69 methods mapped to topics automatically, at 88 to 92% precision. The rest went to review or were declined.</Caption>
         <div className="mt-4">
           <Marks total={69} on={51} cols={23} size={8} gap={4} label="51 of 69 methods mapped automatically" />
         </div>

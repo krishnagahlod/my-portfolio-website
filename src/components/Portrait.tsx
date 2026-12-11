@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useSpring, useTransform } from "motion/react";
+import { animate, motion, useMotionValue, useSpring, useTransform } from "motion/react";
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent } from "react";
 
 // The photo background is baked to the page grey (#eaeaea), so the lens edge disappears into the page. A new file name skips the image cache.
@@ -16,7 +16,9 @@ export default function Portrait({ peekAfter }: { peekAfter: number }) {
   const wrap = useRef<HTMLButtonElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const spring = { stiffness: 150, damping: 22, mass: 0.5 };
-  const r = useSpring(0, { stiffness: 55, damping: 17 }); // slow enough to read as a dissolve, not a flash
+  // One-off spring animations rather than useSpring: they end, so the page goes idle once the reveal has finished.
+  const r = useMotionValue(0);
+  const to = (v: number) => animate(r, v, { type: "spring", stiffness: 55, damping: 17, restDelta: 0.5 }); // slow enough to read as a dissolve
   const [pinned, setPinned] = useState(false);
   const pinnedRef = useRef(false);
   const mx = useSpring(0, spring);
@@ -79,9 +81,9 @@ export default function Portrait({ peekAfter }: { peekAfter: number }) {
     const open = setTimeout(() => {
       mx.jump(el.clientWidth * 0.5);
       my.jump(el.clientHeight * 0.24);
-      r.set(el.clientWidth * 0.3);
+      to(el.clientWidth * 0.3);
     }, peekAfter * 1000);
-    const close = setTimeout(() => !pinnedRef.current && r.set(0), peekAfter * 1000 + 1500);
+    const close = setTimeout(() => !pinnedRef.current && to(0), peekAfter * 1000 + 1500);
     return () => {
       ro.disconnect();
       clearTimeout(open);
@@ -93,7 +95,7 @@ export default function Portrait({ peekAfter }: { peekAfter: number }) {
   const openAt = (x: number, y: number, w: number, h: number) => {
     mx.jump(x);
     my.jump(y);
-    r.set(Math.hypot(Math.max(x, w - x), Math.max(y, h - y)) / 0.52);
+    to(Math.hypot(Math.max(x, w - x), Math.max(y, h - y)) / 0.52);
   };
   const enter = (e: PointerEvent<HTMLButtonElement>) => {
     if (e.pointerType !== "mouse") return; // touch opens on tap instead
@@ -101,13 +103,13 @@ export default function Portrait({ peekAfter }: { peekAfter: number }) {
     openAt(e.clientX - rect.left, e.clientY - rect.top, rect.width, rect.height);
   };
   const leave = () => {
-    if (!pinnedRef.current) r.set(0);
+    if (!pinnedRef.current) to(0);
   };
   const toggle = (e: MouseEvent<HTMLButtonElement>) => {
     const next = !pinnedRef.current;
     pinnedRef.current = next;
     setPinned(next);
-    if (!next) return r.set(0);
+    if (!next) return to(0);
     const rect = e.currentTarget.getBoundingClientRect();
     // A keyboard press has no pointer position, so it opens from the face.
     const keyboard = e.detail === 0;

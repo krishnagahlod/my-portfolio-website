@@ -86,7 +86,7 @@ export default function ContactDesk() {
         <ul className="mt-4">
           {topics.map((t, i) => (
             <li key={t.label} className="rule">
-              <button type="button" aria-pressed={i === pick} onClick={() => setPick(i)} className="flex w-full items-center gap-4 py-3 text-left transition-opacity duration-300" style={{ opacity: i === pick ? 1 : 0.45 }}>
+              <button type="button" aria-pressed={i === pick} onClick={() => setPick(i)} className="flex w-full items-center gap-4 py-3 text-left transition-opacity duration-300" style={{ opacity: i === pick ? 1 : 0.6 }}>
                 <span aria-hidden className="h-3 w-3 shrink-0" style={{ background: i === pick ? "var(--color-paper)" : "transparent", boxShadow: "inset 0 0 0 1.5px var(--color-paper)" }} />
                 <span className="t-big font-medium">{t.label}</span>
               </button>

@@ -223,8 +223,9 @@ body {
 .g-dash {
   animation: g-dash 0.7s ease-in-out infinite alternate;
 }
-.tile .glyph * {
-  animation-play-state: paused;
+.tile .glyph *,
+.glyph[data-on="false"] * {
+  animation-play-state: paused; /* off screen symbols stop, or they keep the page busy restyling every frame */
 }
 .tile:hover .glyph * {
   animation-play-state: running;
@@ -272,19 +273,30 @@ body {
   height: 0.55rem;
   border-radius: 50%;
   background: #6be39a;
+  position: relative;
+}
+/* The ring scales and fades, which the compositor runs on its own; a box-shadow pulse would restyle the page every frame */
+.live-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: inherit;
   animation: live 2s ease-out infinite;
 }
 @keyframes live {
   from {
-    box-shadow: 0 0 0 0 rgb(107 227 154 / 0.6);
+    transform: scale(1);
+    opacity: 0.6;
   }
   to {
-    box-shadow: 0 0 0 0.6rem rgb(107 227 154 / 0);
+    transform: scale(3.2);
+    opacity: 0;
   }
 }
 @media (prefers-reduced-motion: reduce) {
   .glyph *,
-  .live-dot {
+  .live-dot::after {
     animation: none;
   }
 }

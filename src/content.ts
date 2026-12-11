@@ -128,7 +128,7 @@ export const projects: Project[] = [
     slug: "golash",
     name: "Golash",
     kind: "Company and product family",
-    when: "2026 to now",
+    when: "Mar 2026 to now",
     role: "Founder, solo",
     stage: {
       label: "Soft launch, in testing",
@@ -280,7 +280,7 @@ export const projects: Project[] = [
     slug: "tarashio",
     name: "Tarashio",
     kind: "Mindset training app",
-    when: "Sep 2026 to now",
+    when: "Aug 2026 to now",
     role: "CTO",
     stage: { label: "Soft launch, in testing", text: "Tarashio is in soft launch. 200+ people are using the app while our team of fewer than ten tests it ahead of a full launch." },
     deep: "#16205E",
@@ -530,21 +530,21 @@ export const experience = [
   {
     company: "Gnaan U",
     role: "AI Developer Intern",
-    when: "Sep 2026 to now",
+    when: "Sep to Nov 2026",
     deep: "#5B1220",
     bright: "#FF9FAE",
     summary:
-      "Building the pipeline that produces classroom-ready teaching methods for Indian schools: tools that find, evaluate, map and illustrate each method before a teacher sees it.",
-    skills: ["Evaluation pipelines", "Human approval queue", "Image models"],
+      "Built the pipeline that produces classroom-ready teaching methods for Indian schools: tools that find, evaluate, map and illustrate each method before a teacher sees it. Then tested the teaching platform the way a teacher would use it.",
+    skills: ["Evaluation pipelines", "Human approval queue", "Image models", "Platform QA", "Tools research"],
     points: [
-      "The AI evaluator queues every decision for human approval",
-      "Benchmarked 5 image models on cost per accepted image for a pipeline that illustrates each method step by step",
+      "Auto-mapped 51 of 69 teaching methods to textbook topics at 88 to 92% precision, with a mapper that declines a weak match instead of forcing one",
+      "Retested 111 platform bugs with screenshot evidence, wrote 43 classroom test cases, and narrowed about 90 classroom tools to a ranked launch list of 13",
     ],
   },
   {
     company: "Tarashio",
     role: "Chief Technology Officer",
-    when: "Sep 2026 to now",
+    when: "Aug 2026 to now",
     deep: "#16205E",
     bright: "#FFC94A",
     summary:

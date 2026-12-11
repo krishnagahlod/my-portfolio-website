@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: PageProps<"/work/[slug]">): P
   if (!project) return {};
   const path = "/work/" + project.slug;
   // Each project has its own preview picture in public/og. One added later without a picture falls back to the home preview.
-  const picture = existsSync("public/og/" + project.slug + ".jpg") ? "/og/" + project.slug + ".jpg" : "/og/home.jpg";
+  const picture = existsSync("public/og/" + project.slug + ".jpg") ? "/og/" + project.slug + ".jpg" : "/og/home-v2.jpg";
   return {
     title: project.name,
     description: project.summary,
@@ -42,7 +42,7 @@ export async function generateMetadata({ params }: PageProps<"/work/[slug]">): P
 
 // Where a project grew out of a role or a position, the case study links to that row of the experience timeline.
 const behind: Record<string, { name: string; line: string }> = {
-  tarashio: { name: "Tarashio", line: "Chief Technology Officer, Sep 2026 to now" },
+  tarashio: { name: "Tarashio", line: "Chief Technology Officer, Aug 2026 to now" },
   "sustainability-cell": { name: "Manager, Sustainability Cell", line: "Web and Design, May 2025 to Apr 2026" },
   "hostel-affairs": { name: "Institute System Administrator", line: "IIT Bombay, Jul 2026 to now" },
 };

@@ -38,7 +38,7 @@ export default function Leadership() {
             >
               <div className="t-small flex flex-wrap gap-x-6 gap-y-1 font-medium sm:col-span-8">
                 <p>{role.where}</p>
-                <p className="opacity-70">{role.when}</p>
+                <p className="opacity-80">{role.when}</p>
               </div>
 
               <Glyph name={role.glyph} className="w-24 sm:col-span-4 sm:row-span-2 sm:w-[min(100%,24vh)]" />

@@ -1,4 +1,7 @@
-import type { CSSProperties, ReactNode } from "react";
+"use client";
+
+import { useInView } from "motion/react";
+import { useRef, type CSSProperties, type ReactNode } from "react";
 
 // A point on a circle around the centre, rounded so the server and every browser print the same numbers.
 const at = (r: number, deg: number) => {
@@ -105,8 +108,11 @@ const shapes = {
 export type GlyphName = keyof typeof shapes;
 
 export default function Glyph({ name, className }: { name: GlyphName; className?: string }) {
+  // The symbol only animates while it is on screen (see .glyph[data-on] in globals.css).
+  const ref = useRef<SVGSVGElement>(null);
+  const on = useInView(ref);
   return (
-    <svg viewBox="0 0 120 120" fill="currentColor" aria-hidden className={`glyph overflow-visible ${className ?? ""}`}>
+    <svg ref={ref} data-on={on} viewBox="0 0 120 120" fill="currentColor" aria-hidden className={`glyph overflow-visible ${className ?? ""}`}>
       {shapes[name]}
     </svg>
   );
