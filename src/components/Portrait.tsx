@@ -3,7 +3,8 @@
 import { motion, useSpring, useTransform } from "motion/react";
 import { useEffect, useRef, type CSSProperties, type PointerEvent } from "react";
 
-const SRC = "/img/portrait.webp";
+// The photo background is baked to the page grey (#eaeaea), so the lens edge disappears into the page. A new file name skips the image cache.
+const SRC = "/img/portrait-v2.webp";
 const lens = (inner: string, outer: string) => `radial-gradient(circle var(--r) at var(--mx) var(--my), ${inner} 52%, ${outer} 100%)`;
 
 /**
@@ -34,7 +35,7 @@ export default function Portrait({ peekAfter }: { peekAfter: number }) {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       c.width = w * dpr;
       c.height = h * dpr;
-      const cell = Math.max(3.4, w / 118);
+      const cell = Math.max(3, w / 150); // fine enough that the face reads as a face
       const rowH = cell * 0.866; // staggered rows pack the dots like a printed screen
       const cols = Math.ceil(w / cell);
       const rows = Math.ceil(h / rowH);
@@ -53,9 +54,11 @@ export default function Portrait({ peekAfter }: { peekAfter: number }) {
       ctx.beginPath();
       for (let y = 0; y < rows; y++) {
         for (let x = 0; x < cols; x++) {
-          const dark = 1 - px[(y * cols + x) * 4] / 255;
-          if (dark < 0.05) continue;
-          const rad = Math.pow(dark, 0.8) * cell * 0.6;
+          const v = px[(y * cols + x) * 4];
+          if (v >= 231) continue; // the grey background
+          // Light skin and the shirt keep a small dot, so hands read as hands instead of white cut-outs.
+          const dark = Math.max(1 - v / 234, 0.16);
+          const rad = Math.pow(dark, 1.05) * cell * 0.64; // a softer curve keeps skin light and the suit solid
           const cx = x * cell + (y % 2 ? cell : cell / 2);
           const cy = y * rowH + rowH / 2;
           ctx.moveTo(cx + rad, cy);
@@ -105,7 +108,7 @@ export default function Portrait({ peekAfter }: { peekAfter: number }) {
         src={SRC}
         fetchPriority="high"
         alt="Krishna Gahlod"
-        className="absolute inset-0 h-full w-full object-cover mix-blend-multiply"
+        className="absolute inset-0 h-full w-full object-cover"
         style={{ maskImage: lens("#000", "transparent"), WebkitMaskImage: lens("#000", "transparent") }}
       />
       <canvas
