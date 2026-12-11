@@ -77,8 +77,9 @@ export default function Golash() {
   const badge = useCursorBadge();
   const move = (e: PointerEvent<HTMLDivElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
-    tiltY.set(((e.clientX - r.left) / r.width - 0.5) * 9);
-    tiltX.set(((e.clientY - r.top) / r.height - 0.5) * -7);
+    // A slight lean only: a strong tilt reads as a gimmick.
+    tiltY.set(((e.clientX - r.left) / r.width - 0.5) * 3);
+    tiltX.set(((e.clientY - r.top) / r.height - 0.5) * -2.5);
     badge.bind.onPointerMove(e);
   };
   const leave = () => {

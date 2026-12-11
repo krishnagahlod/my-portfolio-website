@@ -3,6 +3,7 @@
 import { animate, motion, useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { IN_OUT } from "./motion";
+import { person } from "@/content";
 
 /**
  * A short opening on the first page of a visit: the name, a count to 100, then the sheet lifts off the page.
@@ -13,6 +14,11 @@ export default function Intro() {
   const [state, setState] = useState<"count" | "lift" | "gone">("count");
   const count = useRef<HTMLSpanElement>(null);
   const reduce = useReducedMotion();
+
+  // A note for engineers who open DevTools.
+  useEffect(() => {
+    console.log(`%cHi, I'm Krishna. Looking under the hood? Say hello: ${person.email}\nThe source is public: ${person.github}/my-portfolio-website`, "font: 14px/1.5 sans-serif");
+  }, []);
 
   useEffect(() => {
     let seen = true;

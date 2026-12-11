@@ -1,8 +1,8 @@
 "use client";
 
 import { ReactLenis, useLenis } from "lenis/react";
-import { MotionConfig, motion, useReducedMotion, useScroll, useSpring, useTransform } from "motion/react";
-import { useEffect, useRef, type MouseEvent, type ReactNode } from "react";
+import { MotionConfig, motion, useReducedMotion, useScroll, useTransform } from "motion/react";
+import { useEffect, useRef, type ReactNode } from "react";
 
 export const IN_OUT = [0.76, 0, 0.24, 1] as const;
 export const OUT = [0.22, 1, 0.36, 1] as const;
@@ -60,26 +60,6 @@ export function Lines({ lines, delay = 0, onView = true }: { lines: ReactNode[];
         </span>
       ))}
     </>
-  );
-}
-
-/** Pulls its child toward the pointer. */
-export function Magnetic({ children, className }: { children: ReactNode; className?: string }) {
-  const x = useSpring(0, { stiffness: 170, damping: 14, mass: 0.3 });
-  const y = useSpring(0, { stiffness: 170, damping: 14, mass: 0.3 });
-  const move = (e: MouseEvent<HTMLDivElement>) => {
-    const r = e.currentTarget.getBoundingClientRect();
-    x.set((e.clientX - r.left - r.width / 2) * 0.35);
-    y.set((e.clientY - r.top - r.height / 2) * 0.35);
-  };
-  const leave = () => {
-    x.set(0);
-    y.set(0);
-  };
-  return (
-    <motion.div className={className} style={{ x, y }} onMouseMove={move} onMouseLeave={leave}>
-      {children}
-    </motion.div>
   );
 }
 

@@ -43,12 +43,17 @@ export default function Tour({
   const shown = (allowed === true && !reduce) || asked;
   const on = play && inView && shown;
 
+  // Wait half a second before starting, so scrolling past a cover does not download its whole video.
   useEffect(() => {
     const v = video.current;
     if (!v) return;
-    if (on) v.play().catch(() => {});
-    else v.pause();
-  }, [on]);
+    if (!on) {
+      v.pause();
+      return;
+    }
+    const t = setTimeout(() => v.play().catch(() => {}), asked ? 0 : 500);
+    return () => clearTimeout(t);
+  }, [on, asked]);
 
   const button = "t-small absolute bottom-4 right-4 bg-paper px-4 py-3 font-medium text-ink";
 

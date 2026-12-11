@@ -15,7 +15,8 @@ function Card({ index, total, progress, deep, bright, children }: { index: numbe
   return (
     <div className="stack-card sticky top-0 flex h-screen items-center" style={{ "--ground": deep, "--accent": bright } as CSSProperties}>
       <motion.article
-        className="relative w-full origin-top bg-[var(--ground)] text-paper lg:h-[min(80vh,46rem)]"
+        // will-change keeps each card on its own layer, so the scroll-linked scale is a cheap composite instead of a repaint of the whole card.
+        className="relative w-full origin-top bg-[var(--ground)] text-paper will-change-transform lg:h-[min(80vh,46rem)]"
         style={{ scale, top: `${index * 0.7}rem` }}
       >
         {children}
