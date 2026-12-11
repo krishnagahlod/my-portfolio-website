@@ -1,21 +1,24 @@
 "use client";
 
 import { motion, useSpring, useTransform } from "motion/react";
-import { useEffect, useRef, type CSSProperties, type PointerEvent } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent } from "react";
 
 // The photo background is baked to the page grey (#eaeaea), so the lens edge disappears into the page. A new file name skips the image cache.
 const SRC = "/img/portrait-v2.webp";
 const lens = (inner: string, outer: string) => `radial-gradient(circle var(--r) at var(--mx) var(--my), ${inner} 52%, ${outer} 100%)`;
 
 /**
- * The portrait is printed as halftone dots. A lens follows the pointer and shows the photograph underneath.
- * The dots are drawn once; the lens is two CSS masks driven by three variables, so moving it costs nothing.
+ * The portrait is printed as halftone dots. Pointing at it opens the photograph underneath, in a circle that grows from the pointer until it covers the whole figure.
+ * A click or tap keeps the photograph open and another returns to the dots, so phones and keyboards get the full reveal too.
+ * The dots are drawn once; the reveal is two CSS masks driven by three variables, so it costs nothing to animate.
  */
 export default function Portrait({ peekAfter }: { peekAfter: number }) {
-  const wrap = useRef<HTMLDivElement>(null);
+  const wrap = useRef<HTMLButtonElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const spring = { stiffness: 150, damping: 22, mass: 0.5 };
-  const r = useSpring(0, { stiffness: 110, damping: 20 });
+  const r = useSpring(0, { stiffness: 55, damping: 17 }); // slow enough to read as a dissolve, not a flash
+  const [pinned, setPinned] = useState(false);
+  const pinnedRef = useRef(false);
   const mx = useSpring(0, spring);
   const my = useSpring(0, spring);
   const rPx = useTransform(r, (v) => `${Math.max(v, 0.01)}px`);
@@ -78,7 +81,7 @@ export default function Portrait({ peekAfter }: { peekAfter: number }) {
       my.jump(el.clientHeight * 0.24);
       r.set(el.clientWidth * 0.3);
     }, peekAfter * 1000);
-    const close = setTimeout(() => r.set(0), peekAfter * 1000 + 1500);
+    const close = setTimeout(() => !pinnedRef.current && r.set(0), peekAfter * 1000 + 1500);
     return () => {
       ro.disconnect();
       clearTimeout(open);
@@ -86,22 +89,42 @@ export default function Portrait({ peekAfter }: { peekAfter: number }) {
     };
   }, [mx, my, r, peekAfter]);
 
-  const move = (e: PointerEvent<HTMLDivElement>) => {
+  // Open from a point. The radius reaches the farthest corner, over 0.52 because the mask is solid only to 52% of its radius.
+  const openAt = (x: number, y: number, w: number, h: number) => {
+    mx.jump(x);
+    my.jump(y);
+    r.set(Math.hypot(Math.max(x, w - x), Math.max(y, h - y)) / 0.52);
+  };
+  const enter = (e: PointerEvent<HTMLButtonElement>) => {
+    if (e.pointerType !== "mouse") return; // touch opens on tap instead
     const rect = e.currentTarget.getBoundingClientRect();
-    mx.set(e.clientX - rect.left);
-    my.set(e.clientY - rect.top);
-    r.set(rect.width * 0.3);
+    openAt(e.clientX - rect.left, e.clientY - rect.top, rect.width, rect.height);
+  };
+  const leave = () => {
+    if (!pinnedRef.current) r.set(0);
+  };
+  const toggle = (e: MouseEvent<HTMLButtonElement>) => {
+    const next = !pinnedRef.current;
+    pinnedRef.current = next;
+    setPinned(next);
+    if (!next) return r.set(0);
+    const rect = e.currentTarget.getBoundingClientRect();
+    // A keyboard press has no pointer position, so it opens from the face.
+    const keyboard = e.detail === 0;
+    openAt(keyboard ? rect.width * 0.5 : e.clientX - rect.left, keyboard ? rect.height * 0.24 : e.clientY - rect.top, rect.width, rect.height);
   };
 
   return (
-    <motion.div
+    <motion.button
       ref={wrap}
-      className="relative h-full w-full touch-pan-y"
+      type="button"
+      aria-pressed={pinned}
+      aria-label={pinned ? "Show the portrait as dots" : "Show the full photograph"}
+      className="relative block h-full w-full cursor-pointer touch-pan-y"
       style={{ "--r": rPx, "--mx": mxPx, "--my": myPx } as unknown as CSSProperties}
-      onPointerMove={move}
-      onPointerDown={move}
-      onPointerLeave={() => r.set(0)}
-      onPointerCancel={() => r.set(0)}
+      onPointerEnter={enter}
+      onPointerLeave={leave}
+      onClick={toggle}
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
@@ -117,6 +140,6 @@ export default function Portrait({ peekAfter }: { peekAfter: number }) {
         className="absolute inset-0 h-full w-full"
         style={{ maskImage: lens("transparent", "#000"), WebkitMaskImage: lens("transparent", "#000") }}
       />
-    </motion.div>
+    </motion.button>
   );
 }
