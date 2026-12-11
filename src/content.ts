@@ -692,7 +692,7 @@ export const roles = [
       { n: "200+", text: "Grew Tarashio to 200+ users, with a guest trial that lets people start before they sign up" },
       { n: "31% to 63%", text: "Raised the share of evaluation scenarios that a 10-agent assistant passed in full, across 16 scenarios at Accenture" },
     ],
-    resume: { name: "product résumé", file: "/Krishna-Gahlod-Resume.pdf", leads: "Leads with product decisions: the agent framework and roadmap at Accenture, the first version of EdMe, and the campus platforms I launched." },
+    resume: { name: "product résumé", file: "/Krishna-Gahlod-Resume.pdf", leads: "Leads with product ownership: Tarashio as CTO and the agent framework at Accenture, then Golash, Stock Scout and Plank Pro, the products I founded and shipped." },
   },
   {
     title: "Forward deployed engineer",
@@ -715,7 +715,7 @@ export const roles = [
       { n: "12 stages", text: "Built the research pipeline at Gnaan U that finds and screens teaching methods through 4 gates" },
       { n: "13,000+", text: "Students served by the campus platform I built as Institute System Administrator" },
     ],
-    resume: { name: "engineering résumé", file: "/Krishna-Gahlod-Resume-Tech.pdf", leads: "Leads with the systems: the 10-agent router at Accenture, then InternPrep AI and the other builds in technical detail." },
+    resume: { name: "engineering résumé", file: "/Krishna-Gahlod-Resume-Tech.pdf", leads: "Leads with the systems: the Tarashio engine and the 10-agent router at Accenture, then InternPrep AI, Opportunity OS, Plank Pro and Stock Scout in technical detail." },
   },
 ];
 
@@ -729,8 +729,8 @@ export const goodToKnow = [
 
 // Résumés for the other roles I am open to.
 export const moreResumes = [
-  { name: "Consulting résumé", file: "/Krishna-Gahlod-Resume-Consulting.pdf", leads: "Leads with strategy work: the AI playbook at Accenture and the Net Zero roadmap at Hinduja Group, then the teams I led on campus." },
-  { name: "Finance résumé", file: "/Krishna-Gahlod-Resume-Finance.pdf", leads: "Leads with models and markets: the capital roadmap at Hinduja Group, Stock Scout, and two market research projects." },
+  { name: "Consulting résumé", file: "/Krishna-Gahlod-Resume-Consulting.pdf", leads: "Leads with strategy work: the AI playbook at Accenture, product strategy at EdMe and the Net Zero roadmap at Hinduja Group, then case projects and the teams I led on campus." },
+  { name: "Finance résumé", file: "/Krishna-Gahlod-Resume-Finance.pdf", leads: "Leads with models and markets: the capital roadmap at Hinduja Group, then Stock Scout, an LSTM price forecaster and market research on RBI rate hikes." },
 ];
 
 // Short pieces of writing. Each one comes out of real work on a project, and every number in it was measured.
