@@ -3,7 +3,7 @@
 export const person = {
   name: "Krishna Gahlod",
   email: "krishnagahlod@gmail.com",
-  linkedin: "https://www.linkedin.com/in/krishna-gahlod-65143927b/",
+  linkedin: "https://www.linkedin.com/in/krishna-gahlod/",
   github: "https://github.com/krishnagahlod",
   // The one-click résumé in the menu and the hero. The versions by role sit in the hiring section.
   resume: "/Krishna-Gahlod-Resume.pdf",
