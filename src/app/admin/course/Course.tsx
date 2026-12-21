@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { tick, type Course as CourseData, type Lesson } from "../data";
+import { signOut, tick, type Course as CourseData, type Lesson } from "../data";
 import { KIND, Linked } from "./[id]/Player";
 
 const result = (l: Lesson) => (l.score === undefined ? "" : l.kind === "quiz" ? `Best ${l.score} of ${l.quiz?.length}` : l.kind === "explain" ? `${l.score} of 5` : "");
@@ -23,10 +23,12 @@ export default function Course({ initial }: { initial: CourseData }) {
     );
   };
 
+  // Optional lessons are extra depth: they never count towards progress or hold up "continue".
+  const core = (lessons: Lesson[]) => lessons.filter((l) => !l.optional);
   const steps = course.modules.filter((m) => !m.always);
-  const here = steps.find((m) => m.lessons.some((l) => !l.done));
-  const upNext = here?.lessons.find((l) => !l.done);
-  const total = course.modules.flatMap((m) => m.lessons);
+  const here = steps.find((m) => core(m.lessons).some((l) => !l.done));
+  const upNext = here && core(here.lessons).find((l) => !l.done);
+  const total = core(course.modules.flatMap((m) => m.lessons));
   const done = total.filter((l) => l.done);
   const weekAgo = new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10);
   const checks = total.filter((l) => l.kind === "quiz" || l.kind === "explain");
@@ -44,6 +46,10 @@ export default function Course({ initial }: { initial: CourseData }) {
           <a href="/admin/tracker" className="link">
             Tracker
           </a>
+          {" · "}
+          <button type="button" className="link" onClick={() => signOut()}>
+            Sign out
+          </button>
         </p>
       </header>
       <p className="t-body mt-4 max-w-[62ch] text-mute">{course.intro}</p>
@@ -72,7 +78,8 @@ export default function Course({ initial }: { initial: CourseData }) {
       )}
 
       {course.modules.map((m, mi) => {
-        const n = m.lessons.filter((l) => l.done).length;
+        const size = core(m.lessons).length;
+        const n = core(m.lessons).filter((l) => l.done).length;
         return (
           <section key={m.id} id={m.id} className="mt-[clamp(3.5rem,7vw,6rem)] scroll-mt-24">
             <div className="grid grid-cols-12 gap-x-8 gap-y-3">
@@ -83,11 +90,11 @@ export default function Course({ initial }: { initial: CourseData }) {
                 <p className="t-small mt-2 max-w-[70ch] text-mute">{m.why}</p>
               </div>
               <div className="col-span-12 self-end lg:col-span-4">
-                <div className="h-2 border border-black" role="img" aria-label={n + " of " + m.lessons.length + " done"}>
-                  <div className="h-full bg-black" style={{ width: (n / m.lessons.length) * 100 + "%" }} />
+                <div className="h-2 border border-black" role="img" aria-label={n + " of " + size + " done"}>
+                  <div className="h-full bg-black" style={{ width: (n / size) * 100 + "%" }} />
                 </div>
                 <p className="t-small mt-2 tabular-nums text-mute">
-                  {n} of {m.lessons.length} done
+                  {n} of {size} done
                 </p>
               </div>
             </div>
@@ -98,7 +105,7 @@ export default function Course({ initial }: { initial: CourseData }) {
                   <li key={l.id} className={"rule grid grid-cols-[1.75rem_6.5rem_1fr] items-start gap-x-3 py-4 " + (l.done ? "text-mute" : "")}>
                     {/* A quiz or a marked answer is ticked by passing it, not by hand. */}
                     <input type="checkbox" checked={!!l.done} disabled={auto} onChange={() => toggle(mi, li)} aria-label={"Done: " + l.title} className="mt-1 size-5 accent-black" />
-                    <span className="t-small pt-0.5 text-mute">{KIND[l.kind]}</span>
+                    <span className="t-small pt-0.5 text-mute">{l.optional ? "Optional" : KIND[l.kind]}</span>
                     <div>
                       <p className="t-body">
                         <a href={"/admin/course/" + l.id} className="link">

@@ -2,11 +2,15 @@
 
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { createHash, createHmac, timingSafeEqual } from "node:crypto";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 
 export type Skill = { id: string; name: string; next?: string; pm: number; fde: number; level: number; have: string; gap: string; proof: string };
 export type Task = { id: string; title: string; doneWhen: string; status: "todo" | "doing" | "done"; count?: number; target?: number; proof: string };
 export type Track = { id: string; name: string; priority: number; tasks: Task[] };
-export type Question = { q: string; options: string[]; answer: number; why: string };
+/** review: the lessons to go back over when the question is missed. */
+export type Question = { q: string; options: string[]; answer: number; why: string; review?: string[] };
 /** watch, read, do and build are ticked by hand. A quiz is done at 80%, and an explain answer is marked by the tutor and done at 4 of 5. */
 export type Lesson = {
   id: string;
@@ -24,28 +28,71 @@ export type Lesson = {
   score?: number;
   answer?: string;
   feedback?: string;
+  optional?: boolean; // extra depth: not counted in progress
+  review?: string[]; // lessons to go back over when a marked answer does not pass
 };
 export type Module = { id: string; title: string; goal: string; why: string; proof: string; always?: boolean; lessons: Lesson[] };
 export type Course = { intro: string; modules: Module[]; paidNote: string; paid: { name: string; by: string; url: string; cost: string; gives: string; verdict: string }[] };
 export type Progress = { totals: { pm: number; fde: number }; skills: Skill[]; tracks: Track[]; log: { date: string; text: string }[]; course?: Course; moves?: { title: string; how: string }[] };
 export type Turn = { role: "user" | "assistant"; content: string };
 
-// The data sits one folder above the repository, so it can never be committed or deployed.
+// On the laptop the data is a file one folder above the repository, so it can never be committed or deployed.
 const file = path.join(process.cwd(), "..", "admin", "progress.json");
 
-// This page is a private tool for the laptop. A deployed build must never read or write it.
-const local = () => process.env.NODE_ENV === "development";
+// Hosted, it lives in a private Redis store (Upstash, through Vercel), reached over its REST interface.
+const store = { url: process.env.KV_REST_API_URL ?? process.env.UPSTASH_REDIS_REST_URL, token: process.env.KV_REST_API_TOKEN ?? process.env.UPSTASH_REDIS_REST_TOKEN };
 
-const read = async (): Promise<Progress> => JSON.parse(await readFile(file, "utf8"));
-const write = (data: Progress) => writeFile(file, JSON.stringify(data, null, 2) + "\n");
+async function redis(...command: (string | number)[]) {
+  const r = await fetch(store.url!, { method: "POST", headers: { Authorization: "Bearer " + store.token }, body: JSON.stringify(command), cache: "no-store" });
+  if (!r.ok) throw new Error("The data store did not answer (" + r.status + ").");
+  return (await r.json()).result;
+}
+
+const read = async (): Promise<Progress> => JSON.parse(store.url ? await redis("GET", "progress") : await readFile(file, "utf8"));
+const write = (data: Progress) => (store.url ? redis("SET", "progress", JSON.stringify(data)) : writeFile(file, JSON.stringify(data, null, 2) + "\n"));
+
+// These pages are private. On the laptop they are open; hosted, they need the password, and stay switched off until a password and a store are set.
+const password = process.env.ADMIN_PASSWORD ?? "";
+const hosted = password.length >= 12 && !!store.url;
+const sign = (expires: string) => createHmac("sha256", password).update("admin:" + expires).digest("hex");
+// Compared as hashes so the time taken says nothing about how much of a guess was right.
+const same = (a: string, b: string) => timingSafeEqual(createHash("sha256").update(a).digest(), createHash("sha256").update(b).digest());
+
+async function allowed() {
+  if (process.env.NODE_ENV === "development") return true;
+  if (!hosted) return false;
+  const [expires, mac] = ((await cookies()).get("admin")?.value ?? "").split(".");
+  return !!mac && Number(expires) > Date.now() && same(mac, sign(expires));
+}
+
+/** Signs in on the hosted site. Eight wrong passwords lock the door for 15 minutes, for everyone. */
+export async function signIn(form: FormData) {
+  if (!hosted) throw new Error("Not available");
+  const tries = await redis("INCR", "login-tries");
+  if (tries === 1) await redis("EXPIRE", "login-tries", 900);
+  if (tries > 8) redirect("/admin/login?e=locked");
+  if (!same(String(form.get("password") ?? ""), password)) redirect("/admin/login?e=wrong");
+  await redis("DEL", "login-tries");
+  const expires = String(Date.now() + 30 * 864e5);
+  (await cookies()).set("admin", expires + "." + sign(expires), { httpOnly: true, secure: true, sameSite: "lax", path: "/admin", maxAge: 30 * 86400 });
+  redirect("/admin/course");
+}
+
+export async function signOut() {
+  (await cookies()).delete({ name: "admin", path: "/admin" });
+  redirect("/");
+}
 
 export async function load(): Promise<Progress | null> {
-  if (!local()) return null;
+  if (!(await allowed())) {
+    if (hosted) redirect("/admin/login");
+    return null;
+  }
   return read();
 }
 
 export async function save(next: Progress) {
-  if (!local()) throw new Error("Not available");
+  if (!(await allowed())) throw new Error("Not available");
   if (!Array.isArray(next?.skills) || !Array.isArray(next?.tracks) || !Array.isArray(next?.log)) throw new Error("Unexpected shape");
   // The tracker page never edits the course, so its copy may be stale: keep the one in the file.
   await write({ ...next, course: (await read()).course });
@@ -53,7 +100,7 @@ export async function save(next: Progress) {
 
 /** Changes one lesson. It reads the file again first, so it cannot undo a change made on another page. */
 async function edit(lessonId: string, change: (lesson: Lesson) => void): Promise<Lesson> {
-  if (!local()) throw new Error("Not available");
+  if (!(await allowed())) throw new Error("Not available");
   const data = await read();
   const lesson = data.course?.modules.flatMap((m) => m.lessons).find((l) => l.id === lessonId);
   if (!lesson) throw new Error("No such lesson");
@@ -110,7 +157,7 @@ const LEARNER =
 
 /** The tutor: answers questions about the lesson that is open. The conversation lives in the browser and is not saved. */
 export async function ask(lessonId: string, turns: Turn[]): Promise<string> {
-  if (!local()) throw new Error("Not available");
+  if (!(await allowed())) throw new Error("Not available");
   const course = (await read()).course;
   const mod = course?.modules.find((m) => m.lessons.some((l) => l.id === lessonId));
   const lesson = mod?.lessons.find((l) => l.id === lessonId);
@@ -132,7 +179,7 @@ export async function ask(lessonId: string, turns: Turn[]): Promise<string> {
 
 /** Marks a written answer against the lesson's rubric: a score out of 5 and feedback, both saved. 4 or more passes. */
 export async function mark(lessonId: string, answer: string): Promise<{ score: number; feedback: string }> {
-  if (!local()) throw new Error("Not available");
+  if (!(await allowed())) throw new Error("Not available");
   const text = String(answer).trim().slice(0, 6000);
   if (text.length < 40) throw new Error("Write a fuller answer first.");
   const lesson = (await read()).course?.modules.flatMap((m) => m.lessons).find((l) => l.id === lessonId);

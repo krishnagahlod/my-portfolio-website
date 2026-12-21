@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ask, keepNotes, mark, quizScore, tick, type Course, type Lesson, type Turn } from "../../data";
 
 export const KIND = { watch: "Watch", read: "Read", do: "Do", build: "Build", quiz: "Quiz", explain: "Marked answer" } as const;
@@ -29,13 +29,34 @@ export function Linked({ text }: { text: string }) {
   );
 }
 
-function Quiz({ lesson, onPass }: { lesson: Lesson; onPass: () => void }) {
+/** The fallback after a weak quiz or marked answer: the lessons to go back over. */
+function Back({ lead, ids, all }: { lead: string; ids: string[]; all: Lesson[] }) {
+  const lessons = [...new Set(ids)].flatMap((id) => all.find((l) => l.id === id) ?? []);
+  if (!lessons.length) return null;
+  return (
+    <div className="mt-5 border border-black p-4">
+      <p className="t-body font-medium">{lead}</p>
+      <ul className="mt-2 grid gap-1">
+        {lessons.map((l) => (
+          <li key={l.id} className="t-body">
+            <a href={"/admin/course/" + l.id} className="link">
+              {KIND[l.kind]}: {l.title}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function Quiz({ lesson, all, onPass, onAsk }: { lesson: Lesson; all: Lesson[]; onPass: () => void; onAsk: (question: string) => void }) {
   const questions = lesson.quiz ?? [];
   const [picked, setPicked] = useState<(number | undefined)[]>([]);
   const [checked, setChecked] = useState(false);
   const [best, setBest] = useState(lesson.score ?? 0);
   const correct = questions.filter((q, i) => picked[i] === q.answer).length;
   const pass = Math.ceil(questions.length * 0.8);
+  const missed = questions.filter((q, i) => picked[i] !== q.answer);
 
   const check = () => {
     setChecked(true);
@@ -82,6 +103,11 @@ function Quiz({ lesson, onPass }: { lesson: Lesson; onPass: () => void }) {
             <button type="button" className={button} onClick={() => (setPicked([]), setChecked(false))}>
               Try again
             </button>
+            {correct < pass && (
+              <button type="button" className={button} onClick={() => onAsk("I have checked my quiz answers and seen the right ones. Explain the idea behind each question I got wrong, simply, with one example each:\n" + missed.map((q) => "- " + q.q).join("\n"))}>
+                Ask the tutor to explain what I missed
+              </button>
+            )}
           </>
         ) : (
           <button type="button" className={solid} disabled={questions.some((_, i) => picked[i] === undefined)} onClick={check}>
@@ -89,11 +115,18 @@ function Quiz({ lesson, onPass }: { lesson: Lesson; onPass: () => void }) {
           </button>
         )}
       </div>
+      {checked && correct < pass && (
+        <Back
+          all={all}
+          ids={missed.flatMap((q) => q.review ?? [])}
+          lead={correct < questions.length / 2 ? "Under half. Go through these again before another attempt, they cover what you missed:" : "Close. These cover the questions you missed:"}
+        />
+      )}
     </div>
   );
 }
 
-function Explain({ lesson, onPass }: { lesson: Lesson; onPass: () => void }) {
+function Explain({ lesson, all, onPass }: { lesson: Lesson; all: Lesson[]; onPass: () => void }) {
   const [answer, setAnswer] = useState(lesson.answer ?? "");
   const box = useRef<HTMLTextAreaElement>(null);
   const [result, setResult] = useState(lesson.feedback ? { score: lesson.score ?? 0, feedback: lesson.feedback } : null);
@@ -129,13 +162,14 @@ function Explain({ lesson, onPass }: { lesson: Lesson; onPass: () => void }) {
             {result.score} of 5. {result.score >= 4 ? "Passed." : "Not passed yet."}
           </p>
           <p className="t-body mt-3 whitespace-pre-line text-mute">{result.feedback}</p>
+          {result.score < 4 && <Back all={all} ids={lesson.review ?? []} lead={result.score <= 2 ? "Go through these again, then rewrite it from a blank box:" : "Nearly there. Check these, then fix the missing point:"} />}
         </div>
       )}
     </div>
   );
 }
 
-function Tutor({ lessonId }: { lessonId: string }) {
+function Tutor({ lessonId, nudge }: { lessonId: string; nudge: { text: string } | null }) {
   const [turns, setTurns] = useState<Turn[]>([]);
   const [text, setText] = useState("");
   const [state, setState] = useState<"idle" | "thinking" | string>("idle");
@@ -152,8 +186,14 @@ function Tutor({ lessonId }: { lessonId: string }) {
     );
   };
 
+  // A question sent from the quiz ("explain what I missed").
+  useEffect(() => {
+    if (nudge) send(nudge.text);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [nudge]);
+
   return (
-    <section className="border border-black p-5" aria-label="Tutor">
+    <section id="tutor" className="scroll-mt-24 border border-black p-5" aria-label="Tutor">
       <h2 className="t-lead font-medium">Ask the tutor</h2>
       <p className="t-small mt-1 text-mute">It knows which lesson is open. It has not watched the video, and it can be wrong: check anything that matters.</p>
       {turns.length === 0 && (
@@ -203,6 +243,8 @@ export default function Player({ course, id }: { course: Course; id: string }) {
   const previous = all[at - 1];
   const [done, setDone] = useState(!!lesson.done);
   const [saved, setSaved] = useState<"" | "Saved" | "Could not save">("");
+  const [nudge, setNudge] = useState<{ text: string } | null>(null);
+  const core = (lessons: Lesson[]) => lessons.filter((l) => !l.optional);
   const frame = embed(lesson.url);
   const auto = lesson.kind === "quiz" || lesson.kind === "explain";
   const go = (to?: Lesson) => location.assign(to ? "/admin/course/" + to.id : "/admin/course");
@@ -212,7 +254,7 @@ export default function Player({ course, id }: { course: Course; id: string }) {
   return (
     <main className="wrap bg-paper pb-[clamp(5rem,10vw,9rem)] pt-[clamp(6rem,10vw,9rem)]">
       <div className="grid grid-cols-12 gap-x-10 gap-y-10">
-        <aside className="col-span-12 lg:col-span-3">
+        <aside className="order-last col-span-12 lg:order-first lg:col-span-3">
           <a href="/admin/course" className="link t-small">
             All modules
           </a>
@@ -222,7 +264,7 @@ export default function Player({ course, id }: { course: Course; id: string }) {
                 <summary className="t-small cursor-pointer font-medium">
                   {m.title}{" "}
                   <span className="font-normal tabular-nums text-mute">
-                    {m.lessons.filter((l) => l.done).length}/{m.lessons.length}
+                    {core(m.lessons).filter((l) => l.done).length}/{core(m.lessons).length}
                   </span>
                 </summary>
                 <ol className="mt-2 grid gap-1">
@@ -233,6 +275,7 @@ export default function Player({ course, id }: { course: Course; id: string }) {
                         <span>
                           <span className={l.id === id ? "" : "text-mute"}>{KIND[l.kind]}: </span>
                           {l.title}
+                          {l.optional ? " (optional)" : ""}
                           <span className="sr-only">{l.done ? ", done" : ""}</span>
                         </span>
                       </a>
@@ -247,6 +290,7 @@ export default function Player({ course, id }: { course: Course; id: string }) {
         <div className="col-span-12 lg:col-span-9">
           <p className="t-small text-mute">
             {mod.title} · {KIND[lesson.kind]} · lesson {mod.lessons.indexOf(lesson) + 1} of {mod.lessons.length}
+            {lesson.optional ? " · Optional" : ""}
             {done ? " · Done" : ""}
           </p>
           <h1 className="t-huge mt-2 max-w-[24ch]">{lesson.title}</h1>
@@ -266,8 +310,18 @@ export default function Player({ course, id }: { course: Course; id: string }) {
                 </a>
               </p>
             )}
-            {lesson.kind === "quiz" && <Quiz lesson={lesson} onPass={() => setDone(true)} />}
-            {lesson.kind === "explain" && <Explain lesson={lesson} onPass={() => setDone(true)} />}
+            {lesson.kind === "quiz" && (
+              <Quiz
+                lesson={lesson}
+                all={all}
+                onPass={() => setDone(true)}
+                onAsk={(question) => {
+                  setNudge({ text: question });
+                  document.getElementById("tutor")?.scrollIntoView();
+                }}
+              />
+            )}
+            {lesson.kind === "explain" && <Explain lesson={lesson} all={all} onPass={() => setDone(true)} />}
           </div>
 
           <div className="rule mt-8 flex flex-wrap items-center gap-3 pt-5">
@@ -283,6 +337,11 @@ export default function Player({ course, id }: { course: Course; id: string }) {
             ) : (
               <button type="button" className={solid} onClick={finish}>
                 {next ? "Mark done and continue" : "Mark done"}
+              </button>
+            )}
+            {lesson.optional && !done && next && (
+              <button type="button" className={button} onClick={() => go(next)}>
+                Skip, it is optional
               </button>
             )}
             {done && !auto && (
@@ -310,7 +369,7 @@ export default function Player({ course, id }: { course: Course; id: string }) {
           </section>
 
           <div className="mt-10">
-            <Tutor lessonId={lesson.id} />
+            <Tutor lessonId={lesson.id} nudge={nudge} />
           </div>
         </div>
       </div>

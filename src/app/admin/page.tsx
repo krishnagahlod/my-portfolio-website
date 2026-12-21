@@ -20,7 +20,8 @@ export default async function Admin() {
   const demand = (s: Skill) => Math.max(s.pm / pm, s.fde / fde);
   const asked = (s: Skill) => (demand(s) >= 0.6 ? "Asked almost everywhere" : demand(s) >= 0.3 ? "Asked often" : "Asked sometimes");
 
-  const steps = (data.course?.modules ?? []).filter((m) => !m.always);
+  // Optional lessons do not count towards progress.
+  const steps = (data.course?.modules ?? []).filter((m) => !m.always).map((m) => ({ ...m, lessons: m.lessons.filter((l) => !l.optional) }));
   // The module I am on: the first one that still has something not ticked.
   const open = steps.findIndex((m) => m.lessons.some((l) => !l.done));
   const current = open < 0 ? steps.length : open;
