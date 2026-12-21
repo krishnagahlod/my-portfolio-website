@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { signOut, tick, type Course as CourseData, type Lesson } from "../data";
+import { dailyDone, signOut, tick, type Course as CourseData, type Lesson } from "../data";
 import { KIND, Linked } from "./[id]/Player";
 
 const result = (l: Lesson) => (l.score === undefined ? "" : l.kind === "quiz" ? `Best ${l.score} of ${l.quiz?.length}` : l.kind === "explain" ? `${l.score} of 5` : "");
@@ -30,7 +30,18 @@ export default function Course({ initial }: { initial: CourseData }) {
   const upNext = here && core(here.lessons).find((l) => !l.done);
   const total = core(course.modules.flatMap((m) => m.lessons));
   const done = total.filter((l) => l.done);
-  const weekAgo = new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10);
+  // Dates are counted in India time, as the server does.
+  const day = (back: number) => new Date(Date.now() + 5.5 * 36e5 - back * 864e5).toISOString().slice(0, 10);
+  const weekAgo = day(7);
+  const days = course.days ?? [];
+  // The run of days in a row, ending today, or yesterday if today is still open.
+  let streak = 0;
+  for (let back = days.includes(day(0)) ? 0 : 1; days.includes(day(back)); back++) streak++;
+  const setDaily = (done: boolean) =>
+    dailyDone(done).then(
+      (next) => (setCourse({ ...course, days: next }), setFailed(false)),
+      () => setFailed(true),
+    );
   const checks = total.filter((l) => l.kind === "quiz" || l.kind === "explain");
 
   return (
@@ -38,13 +49,17 @@ export default function Course({ initial }: { initial: CourseData }) {
       <header className="flex flex-wrap items-end justify-between gap-6">
         <h1 className="t-mega">Course</h1>
         <p className="t-small text-mute" role="status">
-          {failed ? "Could not save. Is the admin folder there? · " : ""}
+          {failed ? "Could not save. Check the connection and try again. · " : ""}
           <a href="/admin" className="link">
             Where I stand
           </a>
           {" · "}
           <a href="/admin/tracker" className="link">
             Tracker
+          </a>
+          {" · "}
+          <a href="/admin/backup" className="link">
+            Download my data
           </a>
           {" · "}
           <button type="button" className="link" onClick={() => signOut()}>
@@ -76,6 +91,28 @@ export default function Course({ initial }: { initial: CourseData }) {
           <p className="t-small mt-1 text-dim">{here.title}</p>
         </a>
       )}
+
+      <div className="mt-px flex flex-wrap items-center justify-between gap-x-8 gap-y-4 border border-black p-[clamp(1.25rem,2.4vw,2.5rem)]">
+        <div>
+          <p className="t-small text-mute">Daily set: one case, three SQL questions, five aptitude or puzzle questions</p>
+          <p className="t-lead mt-2 font-medium tabular-nums">
+            {streak} {streak === 1 ? "day" : "days"} in a row · {days.length} in all
+          </p>
+          <p className="mt-3 flex gap-1" role="img" aria-label={"Done on " + days.filter((d) => d > day(14)).length + " of the last 14 days"}>
+            {Array.from({ length: 14 }, (_, i) => (
+              <span key={i} className={"size-3 border border-black " + (days.includes(day(13 - i)) ? "bg-black" : "")} />
+            ))}
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <a href="/admin/course/daily-14" className="link t-small">
+            What the set is
+          </a>
+          <button type="button" className="t-small border border-black px-4 py-2 hover:bg-black hover:text-paper" onClick={() => setDaily(!days.includes(day(0)))}>
+            {days.includes(day(0)) ? "Done today. Undo" : "I did today's set"}
+          </button>
+        </div>
+      </div>
 
       {course.modules.map((m, mi) => {
         const size = core(m.lessons).length;

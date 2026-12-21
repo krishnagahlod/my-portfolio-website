@@ -53,6 +53,13 @@ function Quiz({ lesson, all, onPass, onAsk }: { lesson: Lesson; all: Lesson[]; o
   const questions = lesson.quiz ?? [];
   const [picked, setPicked] = useState<(number | undefined)[]>([]);
   const [checked, setChecked] = useState(false);
+  // The order the options are shown in. It changes on every retake, so a pass cannot come from remembering positions.
+  const [order, setOrder] = useState(() => questions.map((q) => q.options.map((_, o) => o)));
+  const retake = () => {
+    setOrder(order.map((o) => o.map((n) => [Math.random(), n]).sort((a, b) => a[0] - b[0]).map(([, n]) => n)));
+    setPicked([]);
+    setChecked(false);
+  };
   const [best, setBest] = useState(lesson.score ?? 0);
   const correct = questions.filter((q, i) => picked[i] === q.answer).length;
   const pass = Math.ceil(questions.length * 0.8);
@@ -77,10 +84,10 @@ function Quiz({ lesson, all, onPass, onAsk }: { lesson: Lesson; all: Lesson[]; o
                 {i + 1}. {q.q}
               </legend>
               <div className="mt-3 grid gap-2">
-                {q.options.map((option, o) => (
-                  <label key={option} className={"t-body flex cursor-pointer items-start gap-3 border px-3 py-2 " + (checked && o === q.answer ? "border-black bg-black text-paper" : checked && picked[i] === o ? "border-black line-through" : "border-black/20")}>
+                {order[i].map((o) => (
+                  <label key={o} className={"t-body flex cursor-pointer items-start gap-3 border px-3 py-2 " + (checked && o === q.answer ? "border-black bg-black text-paper" : checked && picked[i] === o ? "border-black line-through" : "border-black/20")}>
                     <input type="radio" name={"q" + i} checked={picked[i] === o} onChange={() => setPicked((p) => Object.assign([...p], { [i]: o }))} className="mt-1.5 accent-black" />
-                    <span>{option}</span>
+                    <span>{q.options[o]}</span>
                   </label>
                 ))}
               </div>
@@ -100,7 +107,7 @@ function Quiz({ lesson, all, onPass, onAsk }: { lesson: Lesson; all: Lesson[]; o
             <p className="t-lead font-medium">
               {correct} of {questions.length}. {correct >= pass ? "Passed." : "Not passed yet: read the explanations and try again."}
             </p>
-            <button type="button" className={button} onClick={() => (setPicked([]), setChecked(false))}>
+            <button type="button" className={button} onClick={retake}>
               Try again
             </button>
             {correct < pass && (

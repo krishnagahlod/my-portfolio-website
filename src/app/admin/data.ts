@@ -32,7 +32,8 @@ export type Lesson = {
   review?: string[]; // lessons to go back over when a marked answer does not pass
 };
 export type Module = { id: string; title: string; goal: string; why: string; proof: string; always?: boolean; lessons: Lesson[] };
-export type Course = { intro: string; modules: Module[]; paidNote: string; paid: { name: string; by: string; url: string; cost: string; gives: string; verdict: string }[] };
+/** days: the dates on which the daily set was done. */
+export type Course = { intro: string; days?: string[]; modules: Module[]; paidNote: string; paid: { name: string; by: string; url: string; cost: string; gives: string; verdict: string }[] };
 export type Progress = { totals: { pm: number; fde: number }; skills: Skill[]; tracks: Track[]; log: { date: string; text: string }[]; course?: Course; moves?: { title: string; how: string }[] };
 export type Turn = { role: "user" | "assistant"; content: string };
 
@@ -109,11 +110,27 @@ async function edit(lessonId: string, change: (lesson: Lesson) => void): Promise
   return lesson;
 }
 
+// The date in India, where the day changes five and a half hours before it does in UTC.
+const today = () => new Date(Date.now() + 5.5 * 36e5).toISOString().slice(0, 10);
+
 const finish = (lesson: Lesson, done: boolean) => {
   lesson.done = done;
-  if (done) lesson.doneAt ??= new Date().toISOString().slice(0, 10);
+  if (done) lesson.doneAt ??= today();
   else delete lesson.doneAt;
 };
+
+/** Marks today's daily set as done, or not. Returns every day it was done. */
+export async function dailyDone(done: boolean): Promise<string[]> {
+  if (!(await allowed())) throw new Error("Not available");
+  const data = await read();
+  if (!data.course) throw new Error("No course");
+  const days = new Set(data.course.days);
+  if (done === true) days.add(today());
+  else days.delete(today());
+  data.course.days = [...days].sort();
+  await write(data);
+  return data.course.days;
+}
 
 export async function tick(lessonId: string, done: boolean) {
   await edit(lessonId, (l) => finish(l, done === true));
