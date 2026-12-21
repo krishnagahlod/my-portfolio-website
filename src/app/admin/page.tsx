@@ -20,18 +20,24 @@ export default async function Admin() {
   const demand = (s: Skill) => Math.max(s.pm / pm, s.fde / fde);
   const asked = (s: Skill) => (demand(s) >= 0.6 ? "Asked almost everywhere" : demand(s) >= 0.3 ? "Asked often" : "Asked sometimes");
 
-  const tasks = new Map(data.tracks.flatMap((t) => t.tasks).map((t) => [t.id, t]));
-  // The step I am on: the first one that still has a task not done.
-  const open = (data.path ?? []).findIndex((step) => step.tasks.some((id) => tasks.get(id)?.status !== "done"));
-  const current = open < 0 ? (data.path ?? []).length : open;
+  const steps = (data.course?.modules ?? []).filter((m) => !m.always);
+  // The module I am on: the first one that still has something not ticked.
+  const open = steps.findIndex((m) => m.lessons.some((l) => !l.done));
+  const current = open < 0 ? steps.length : open;
 
   return (
     <main className="wrap bg-paper pb-[clamp(5rem,10vw,9rem)] pt-[clamp(6rem,10vw,9rem)]">
       <header className="flex flex-wrap items-end justify-between gap-6">
         <h1 className="t-mega">Where I stand</h1>
-        <a href="/admin/tracker" className="link t-small">
-          Tasks, levels and log
-        </a>
+        <p className="t-small">
+          <a href="/admin/course" className="link">
+            Course
+          </a>
+          {" · "}
+          <a href="/admin/tracker" className="link">
+            Tasks, levels and log
+          </a>
+        </p>
       </header>
       <p className="t-body mt-4 max-w-[62ch] text-mute">
         {data.skills.length} skills from {pm} product and {fde} forward deployed job descriptions. The levels are estimates from the portfolio and resumes until the baseline is sat.
@@ -68,41 +74,37 @@ export default async function Admin() {
         </ul>
       </section>
 
-      {data.path && (
+      {steps.length > 0 && (
         <section className="mt-[clamp(3.5rem,7vw,6rem)]">
           <h2 className="t-huge">The path</h2>
-          <p className="t-body mt-2 max-w-[62ch] text-mute">Seven steps in order. The black one is where I am now. Tick tasks on the tracker and this moves on by itself.</p>
+          <p className="t-body mt-2 max-w-[62ch] text-mute">
+            The modules of the course, in order. The black one is where I am now. Tick lessons in the course and this moves on by itself.
+          </p>
           <ol className="mt-6 border-l border-black">
-            {data.path.map((step, i) => {
+            {steps.map((m, i) => {
               const here = i === current;
+              const done = m.lessons.filter((l) => l.done).length;
               return (
-                <li key={step.title} className={"relative ml-6 grid grid-cols-12 gap-x-8 gap-y-3 p-5 " + (here ? "bg-black text-paper" : i < current ? "text-mute" : "")}>
+                <li key={m.id} className={"relative ml-6 grid grid-cols-12 items-center gap-x-8 gap-y-3 p-5 " + (here ? "bg-black text-paper" : i < current ? "text-mute" : "")}>
                   <span className={"absolute -left-[2.35rem] top-5 grid size-7 place-items-center rounded-full border border-black text-xs tabular-nums " + (i <= current ? "bg-black text-paper" : "bg-paper text-ink")}>{i + 1}</span>
-                  <div className="col-span-12 lg:col-span-7">
+                  <div className="col-span-12 lg:col-span-8">
                     <h3 className="t-lead font-medium">
-                      {step.title}
+                      <a href={"/admin/course#" + m.id} className="link">
+                        {m.title}
+                      </a>
                       {here && <span className="t-small ml-3 font-normal">You are here</span>}
                       {i < current && <span className="t-small ml-3 font-normal">Done</span>}
                     </h3>
-                    <p className={"t-small mt-2 " + (here ? "" : "text-mute")}>{step.why}</p>
+                    <p className={"t-small mt-2 " + (here ? "" : "text-mute")}>{m.goal}</p>
                   </div>
-                  <ul className="t-small col-span-12 grid content-start gap-1.5 lg:col-span-5">
-                    {step.tasks.map((id) => {
-                      const t = tasks.get(id);
-                      return (
-                        t && (
-                          <li key={id} className="grid grid-cols-[1.2rem_1fr] gap-2">
-                            <span aria-hidden>{t.status === "done" ? "●" : t.status === "doing" ? "◐" : "○"}</span>
-                            <span>
-                              {t.title}
-                              {t.target ? ` (${t.count ?? 0} of ${t.target})` : ""}
-                              <span className="sr-only">, {t.status}</span>
-                            </span>
-                          </li>
-                        )
-                      );
-                    })}
-                  </ul>
+                  <div className="col-span-12 lg:col-span-4">
+                    <div className={"h-2 border " + (here ? "border-paper" : "border-black")} role="img" aria-label={done + " of " + m.lessons.length + " done"}>
+                      <div className={"h-full " + (here ? "bg-paper" : "bg-black")} style={{ width: (done / m.lessons.length) * 100 + "%" }} />
+                    </div>
+                    <p className="t-small mt-2 tabular-nums">
+                      {done} of {m.lessons.length} done
+                    </p>
+                  </div>
                 </li>
               );
             })}
