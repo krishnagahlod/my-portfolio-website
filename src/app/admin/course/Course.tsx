@@ -1,10 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { tick, type Course as CourseData } from "../data";
+import { tick, type Course as CourseData, type Lesson } from "../data";
+import { KIND, Linked } from "./[id]/Player";
 
-const KIND = { watch: "Watch", read: "Read", do: "Do", build: "Build" } as const;
+const result = (l: Lesson) => (l.score === undefined ? "" : l.kind === "quiz" ? `Best ${l.score} of ${l.quiz?.length}` : l.kind === "explain" ? `${l.score} of 5` : "");
 
+/** The syllabus: every module and lesson in order, with progress. Each lesson opens in the player. */
 export default function Course({ initial }: { initial: CourseData }) {
   const [course, setCourse] = useState(initial);
   const [failed, setFailed] = useState(false);
@@ -15,7 +17,7 @@ export default function Course({ initial }: { initial: CourseData }) {
     const lesson = next.modules[m].lessons[l];
     lesson.done = !lesson.done;
     setCourse(next);
-    tick(next.modules[m].id, lesson.id, lesson.done).then(
+    tick(lesson.id, lesson.done).then(
       () => setFailed(false),
       () => setFailed(true),
     );
@@ -24,24 +26,44 @@ export default function Course({ initial }: { initial: CourseData }) {
   const steps = course.modules.filter((m) => !m.always);
   const here = steps.find((m) => m.lessons.some((l) => !l.done));
   const upNext = here?.lessons.find((l) => !l.done);
-  const total = steps.flatMap((m) => m.lessons);
+  const total = course.modules.flatMap((m) => m.lessons);
+  const done = total.filter((l) => l.done);
+  const weekAgo = new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10);
+  const checks = total.filter((l) => l.kind === "quiz" || l.kind === "explain");
 
   return (
     <main className="wrap bg-paper pb-[clamp(5rem,10vw,9rem)] pt-[clamp(6rem,10vw,9rem)]">
       <header className="flex flex-wrap items-end justify-between gap-6">
         <h1 className="t-mega">Course</h1>
         <p className="t-small text-mute" role="status">
-          {total.filter((l) => l.done).length} of {total.length} done{failed ? " · Could not save. Is the admin folder there?" : ""} ·{" "}
+          {failed ? "Could not save. Is the admin folder there? · " : ""}
           <a href="/admin" className="link">
             Where I stand
+          </a>
+          {" · "}
+          <a href="/admin/tracker" className="link">
+            Tracker
           </a>
         </p>
       </header>
       <p className="t-body mt-4 max-w-[62ch] text-mute">{course.intro}</p>
 
+      <ul className="mt-[clamp(2rem,4vw,3.5rem)] grid gap-px bg-black sm:grid-cols-3">
+        {[
+          [Math.round((done.length / total.length) * 100) + "%", `${done.length} of ${total.length} lessons done`],
+          [String(done.filter((l) => (l.doneAt ?? "") >= weekAgo).length), "lessons in the last 7 days"],
+          [checks.filter((l) => l.done).length + "/" + checks.length, "quizzes and marked answers passed"],
+        ].map(([figure, label]) => (
+          <li key={label} className="bg-paper p-5">
+            <p className="t-huge tabular-nums">{figure}</p>
+            <p className="t-small mt-1 text-mute">{label}</p>
+          </li>
+        ))}
+      </ul>
+
       {here && upNext && (
-        <a href={"#" + here.id} className="mt-[clamp(2rem,4vw,3.5rem)] block bg-black p-[clamp(1.25rem,2.4vw,2.5rem)] text-paper">
-          <p className="t-small text-dim">Continue</p>
+        <a href={"/admin/course/" + upNext.id} className="mt-px block bg-black p-[clamp(1.25rem,2.4vw,2.5rem)] text-paper">
+          <p className="t-small text-dim">Continue where I left off</p>
           <p className="t-lead mt-2 font-medium">
             {KIND[upNext.kind]}: {upNext.title}
           </p>
@@ -50,7 +72,7 @@ export default function Course({ initial }: { initial: CourseData }) {
       )}
 
       {course.modules.map((m, mi) => {
-        const done = m.lessons.filter((l) => l.done).length;
+        const n = m.lessons.filter((l) => l.done).length;
         return (
           <section key={m.id} id={m.id} className="mt-[clamp(3.5rem,7vw,6rem)] scroll-mt-24">
             <div className="grid grid-cols-12 gap-x-8 gap-y-3">
@@ -61,46 +83,38 @@ export default function Course({ initial }: { initial: CourseData }) {
                 <p className="t-small mt-2 max-w-[70ch] text-mute">{m.why}</p>
               </div>
               <div className="col-span-12 self-end lg:col-span-4">
-                <div className="h-2 border border-black" role="img" aria-label={done + " of " + m.lessons.length + " done"}>
-                  <div className="h-full bg-black" style={{ width: (done / m.lessons.length) * 100 + "%" }} />
+                <div className="h-2 border border-black" role="img" aria-label={n + " of " + m.lessons.length + " done"}>
+                  <div className="h-full bg-black" style={{ width: (n / m.lessons.length) * 100 + "%" }} />
                 </div>
                 <p className="t-small mt-2 tabular-nums text-mute">
-                  {done} of {m.lessons.length} done
+                  {n} of {m.lessons.length} done
                 </p>
               </div>
             </div>
             <ol className="mt-6">
-              {m.lessons.map((l, li) => (
-                <li key={l.id} className={"rule grid grid-cols-[1.75rem_4.5rem_1fr] items-start gap-x-3 py-4 " + (l.done ? "text-mute" : "")}>
-                  <input type="checkbox" checked={!!l.done} onChange={() => toggle(mi, li)} aria-label={"Done: " + l.title} className="mt-1 size-5 accent-black" />
-                  <span className="t-small pt-0.5 text-mute">{KIND[l.kind]}</span>
-                  <div>
-                    <p className="t-body">
-                      {l.url ? (
-                        <a href={l.url} target="_blank" rel="noreferrer" className="link">
+              {m.lessons.map((l, li) => {
+                const auto = l.kind === "quiz" || l.kind === "explain";
+                return (
+                  <li key={l.id} className={"rule grid grid-cols-[1.75rem_6.5rem_1fr] items-start gap-x-3 py-4 " + (l.done ? "text-mute" : "")}>
+                    {/* A quiz or a marked answer is ticked by passing it, not by hand. */}
+                    <input type="checkbox" checked={!!l.done} disabled={auto} onChange={() => toggle(mi, li)} aria-label={"Done: " + l.title} className="mt-1 size-5 accent-black" />
+                    <span className="t-small pt-0.5 text-mute">{KIND[l.kind]}</span>
+                    <div>
+                      <p className="t-body">
+                        <a href={"/admin/course/" + l.id} className="link">
                           {l.title}
                         </a>
-                      ) : (
-                        l.title
-                      )}
-                    </p>
-                    {(l.by || l.time) && <p className="t-small text-mute">{[l.by, l.time].filter(Boolean).join(" · ")}</p>}
-                    {l.note && (
-                      <p className="t-small mt-1 text-mute">
-                        {l.note.split(/(https?:\/\/\S+?)(?=[.,]?(?:\s|$))/).map((part, i) =>
-                          i % 2 ? (
-                            <a key={i} href={part} target="_blank" rel="noreferrer" className="link break-all">
-                              {part}
-                            </a>
-                          ) : (
-                            part
-                          ),
-                        )}
                       </p>
-                    )}
-                  </div>
-                </li>
-              ))}
+                      {(l.by || l.time || result(l)) && <p className="t-small text-mute">{[l.by, l.time, result(l)].filter(Boolean).join(" · ")}</p>}
+                      {l.note && l.kind !== "explain" && (
+                        <p className="t-small mt-1 text-mute">
+                          <Linked text={l.note} />
+                        </p>
+                      )}
+                    </div>
+                  </li>
+                );
+              })}
             </ol>
             <p className="t-small rule pt-4">
               <span className="text-mute">You finish with: </span>
