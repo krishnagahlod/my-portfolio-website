@@ -128,11 +128,11 @@ export const projects: Project[] = [
     slug: "golash",
     name: "Golash",
     kind: "Company and product family",
-    when: "Mar 2026 to now",
+    when: "Apr 2026 to now",
     role: "Founder, solo",
     stage: {
       label: "Soft launch, in testing",
-      text: "Golash is in soft launch. The five apps are live and open to early users while they are being tested, and a full launch follows this phase. The apps came before the company: I started with Opportunity OS in early 2026, built InternPrep AI from July and then the other three, each on its own. Then I saw that they belonged together, and Golash became the parent company for all five.",
+      text: "Golash is in soft launch. The five apps are live and open to early users while they are being tested, and a full launch follows this phase. The apps came before the company: I started with Opportunity OS in April 2026, built InternPrep AI from July and then the other three, each on its own. Then I saw that they belonged together, and Golash became the parent company for all five.",
     },
     deep: "#15107A",
     bright: "#A5A0FF",
@@ -145,13 +145,13 @@ export const projects: Project[] = [
     film: "/film/golash.mp4",
     numbers: [
       { value: "5", label: "apps live on their own subdomains" },
-      { value: "7", label: "free tools that run in the browser" },
+      { value: "11", label: "free tools that run in the browser" },
       { value: "1", label: "person designing, building and running it" },
     ],
     problem:
       "Student life in India runs on scattered tools. One site for attendance maths, another for a resume check, a WhatsApp group for deadlines and a forwarded message for internship leads. Each solves a sliver, none of them know about each other, and most ask you to sign up before they help.",
     built: [
-      "Golash starts with small free tools on golash.in that fix one problem in the browser with no sign-up: an attendance calculator, a 30-second resume score, a CGPA converter, a stipend budget planner, a slide title checker, a PDF to mock test converter and a list of internships closing this week.",
+      "Golash starts with eleven small free tools on golash.in that fix one problem in the browser with no sign-up: an attendance calculator, a 30-second resume score, an interview follow-up check, a CGPA converter, a stipend budget planner, a slide title checker, a PDF to mock test converter, an eligibility check, a list of roles that fit a CV, a research internship calendar and a list of internships closing this week.",
       "Each tool leads into a deeper app when the student needs more. The resume score opens InternPrep AI, the attendance calculator opens OnTrack, the closing-this-week list opens Opportunity OS, the mock test opens Attempt and the slide checker opens Finalist.",
     ],
     decisions: [
@@ -207,6 +207,7 @@ export const projects: Project[] = [
       { title: "Cut the providers that only added delay", text: "A live test showed three fallback providers returned nothing and added about 20 seconds before the one that worked. I removed them from the router." },
     ],
     tested: [
+      { title: "The interviewer never read my resume", text: "I sat a mock interview with my own resume and was asked about stacks and queues, which are not on it. A failed resume read had been saved as an empty result, so the round filled with general questions from the question bank. Now a failed read falls back to the plain text of the resume, saying \"I don't know\" or \"let's move on\" ends the topic, and the upload saves first and reads the resume in the background." },
       { title: "The interviewer offered made-up figures", text: "A scripted test of 18 awkward candidate messages flagged 7 replies from the main model. Asked for a figure the case does not give, it sometimes invented one. After two prompt edits the test flagged 5, and invented figures fell from 3 to 1." },
       { title: "The test raised false alarms", text: "The answer-key flags that remained were replies that only restated the case objective. A keyword check cannot tell that from a real leak, so I added a written rubric and a second model that marks each reply against it." },
       { title: "Rerun on every prompt change", text: "16 candidate messages in seven categories now run against the real prompt with one command. On 7 December 2026, 13 of 16 passed, with a median reply of 1.5 seconds. The three failures are listed in the write-up." },
@@ -229,7 +230,7 @@ export const projects: Project[] = [
     slug: "opportunity-os",
     name: "Opportunity OS",
     kind: "AI opportunity discovery",
-    when: "Mar 2026 to now",
+    when: "Apr 2026 to now",
     role: "Solo builder, part of Golash",
     deep: "#0E2C6E",
     bright: "#8DB8FF",
@@ -256,6 +257,10 @@ export const projects: Project[] = [
       { title: "The scraped link always wins", text: "Fields written by the model never replace the apply link that was scraped, because text on a page can plant a different link. Extractions the model is not confident about are ignored." },
       { title: "Cheap checks before any AI", text: "A dead link is marked as failed before a model is called, and hard daily caps limit what AI can cost on any day." },
       { title: "Removed claims I could not back", text: "Reviews, headcounts and trust scores that the data did not support were taken out of the product." },
+    ],
+    tested: [
+      { title: "Most listings led nowhere", text: "An audit in November 2026 found 9,871 listings, and only 773 of them had a deadline that had not passed. Many were global roles not meant for a student in India, and 138 of 550 apply links I checked were closed or did not answer." },
+      { title: "What I changed", text: "I switched off the global-only sources and added job boards that hire freshers in India. Expired listings are now removed every day, each card shows the days left and when its link was last checked, and doubtful listings wait for review." },
     ],
     how: [
       { title: "Ingest", text: "A Dockerized n8n pipeline with 10 workflows collects listings. Structured sources go straight into the database at zero AI cost. Unstructured pages go through AI extraction into Zod-validated JSON. The pipeline runs every day, so by the time you read this it has added more opportunities.", chain: ["Unstructured page", "AI extraction", "Zod-validated JSON"] },
@@ -334,7 +339,7 @@ export const projects: Project[] = [
     slug: "stock-scout",
     name: "Stock Scout",
     kind: "Plain-language investing for first-time investors",
-    when: "Jul 2026 to now",
+    when: "Aug 2026 to now",
     role: "Solo builder",
     deep: "#3F2E00",
     bright: "#F4C955",
@@ -356,6 +361,7 @@ export const projects: Project[] = [
       "Every company page opens with three plain answers: is the business strong, is the price reasonable, is the share rising or falling. Every number underneath explains itself on tap. It never places orders or gives tips; people buy in their own broker app and track the result here.",
     ],
     decisions: [
+      { title: "Rebuilt for people who have never invested", text: "I started Stock Scout in August 2026 as a tool for my own investing, with strategies, backtests and stop-losses. People around me who wanted to invest did not know where to start, so in November I rebuilt it for them. One commit removed 12,800 lines and 68 files, and left four simple screens." },
       { title: "Facts, never advice", text: "A company is described by where it ranks, such as the top 20% of the Nifty 500. Any AI summary that contains a buy, sell, hold or target word is thrown away before it is shown." },
       { title: "The numbers come from code", text: "I rewrote the rule engine, the budget planner and the portfolio summary in TypeScript and dropped the separate Python server, so one app owns every number and a check script tests the rules." },
       { title: "A closed group first", text: "Accounts are by invitation for now, which is why the live link opens on a sign-in page." },
@@ -365,6 +371,7 @@ export const projects: Project[] = [
       { title: "Words to rules", text: "A language model turns the sentence into rules drawn from a fixed list of 12 metrics. Code validates every rule and drops anything unknown, so the model cannot invent a filter.", chain: ["Your sentence", "Rules from 12 fixed metrics", "Code validates every rule"] },
       { title: "Rank with code", text: "A TypeScript engine filters and ranks the Nifty 500, keeps at most two companies per industry and writes each reason from the company's real numbers.", chain: ["Filter the Nifty 500", "Rank", "At most two per industry"] },
       { title: "Budget to shares", text: "A planner splits any amount into whole shares across the picks and shows exactly what is left over." },
+      { title: "Check a tip", text: "Paste a WhatsApp or Telegram forward. The tip checker shows the company's real numbers and flags warning phrases such as sure shot, multibagger, guaranteed and upper circuit. It gives facts only, never a call.", list: ["Sure shot", "Multibagger", "Guaranteed", "Upper circuit"] },
       { title: "One snapshot, fast pages", text: "A Postgres materialized view keeps one row per company, so pages never scan the full price history. Supabase row-level security keeps every portfolio private." },
       { title: "No server to babysit", text: "A nightly GitHub Actions job pulls prices, fundamentals and news, then refreshes the snapshot. The web app runs on Vercel with no backend server.", chain: ["Nightly job", "Prices, fundamentals and news", "Snapshot refreshed"] },
     ],

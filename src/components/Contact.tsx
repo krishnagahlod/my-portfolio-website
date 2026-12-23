@@ -77,7 +77,7 @@ export default function Contact() {
       </div>
 
       <footer className="rule t-small mt-[clamp(2rem,4vw,3.5rem)] flex flex-wrap justify-between gap-3 pt-4 text-dim">
-        <p>Krishna Gahlod, 2026</p>
+        <p>Krishna Gahlod. Updated {process.env.UPDATED}</p>
         <p>IIT Bombay, Mumbai, India</p>
       </footer>
     </section>
