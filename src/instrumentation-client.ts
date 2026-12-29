@@ -1,10 +1,10 @@
 import posthog from "posthog-js";
 
 // Visitor analytics. Off until the PostHog variables in .env.example are set.
-// Opening /admin marks this browser as mine, and it is never counted again.
+// Opening /admin marks this browser as mine, and it is never counted again. The dev server on my laptop is never counted either.
 const token = process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN;
 if (location.pathname.startsWith("/admin")) document.cookie = "no-track=1; path=/; max-age=31536000";
-const mine = document.cookie.includes("no-track=1");
+const mine = process.env.NODE_ENV !== "production" || document.cookie.includes("no-track=1");
 
 if (!token) {
   if (process.env.NODE_ENV !== "production")
