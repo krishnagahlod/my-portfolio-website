@@ -87,7 +87,13 @@ export default function Tour({
               setMuted(!muted);
             }}
           >
-            {muted ? "Play with sound" : "Mute"}
+            <span className="flex items-center gap-2">
+              <svg aria-hidden viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" />
+                {muted ? <path d="m16 9 6 6m0-6-6 6" /> : <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" />}
+              </svg>
+              {muted ? "Listen with sound" : "Mute"}
+            </span>
           </button>
         ) : allowed === null ? null : (
           <button type="button" className={button} onClick={() => setAsked(true)}>

@@ -4,12 +4,14 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import Cover from "@/components/Cover";
 import Flow from "@/components/Flow";
+import ChatReplay from "@/components/ChatReplay";
+import Ladder from "@/components/Ladder";
 import { PageLink } from "@/components/Curtain";
 import { LiveTrigger } from "@/components/Live";
 import ScrollWords from "@/components/ScrollWords";
 import Strip from "@/components/Strip";
 import { Lines, Parallax } from "@/components/motion";
-import { anchor, golashApps, plainTool, projects } from "@/content";
+import { anchor, golashApps, projects } from "@/content";
 
 // Only the projects listed in the content file exist; any other address is a real 404.
 export const dynamicParams = false;
@@ -63,14 +65,6 @@ export default async function CaseStudy({ params }: PageProps<"/work/[slug]">) {
   const project = projects[index];
   const next = projects[(index + 1) % projects.length];
   const prev = projects[(index + projects.length - 1) % projects.length];
-  // The two other projects that share the most tools with this one, with the tools they share.
-  const mine = new Set(project.stack.map(plainTool));
-  const kin = projects
-    .filter((p) => p.slug !== project.slug)
-    .map((p) => ({ p, tools: [...new Set(p.stack.map(plainTool))].filter((t) => mine.has(t)) }))
-    .filter((k) => k.tools.length > 0)
-    .sort((a, b) => b.tools.length - a.tools.length)
-    .slice(0, 2);
   const role = behind[project.slug];
   // The live window is offered when at least one of the project's sites can be shown in a frame.
   const offer = project.live?.some((s) => s.embed) ? { title: project.name, sites: project.live, poster: project.cover, ground: project.deep } : null;
@@ -83,6 +77,7 @@ export default async function CaseStudy({ params }: PageProps<"/work/[slug]">) {
             All work
           </PageLink>
           <span style={{ color: project.bright }}>{project.kind}</span>
+          {project.draft && <span className="text-[#ffc94a]">Draft: hidden on the live site</span>}
         </p>
         <h1 className="t-mega mt-4">
           <Lines onView={false} delay={0.45} lines={[project.name]} />
@@ -210,6 +205,14 @@ export default async function CaseStudy({ params }: PageProps<"/work/[slug]">) {
                     <li key={d.title} className={`grid gap-x-6 gap-y-1 py-5 sm:grid-cols-12 ${i > 0 ? "rule" : "pt-0"}`}>
                       <h3 className="t-lead font-medium sm:col-span-5">{d.title}</h3>
                       <p className="t-body text-mute sm:col-span-7">{d.text}</p>
+                      {d.before && d.after && (
+                        <dl className="t-small mt-3 grid grid-cols-[4.5rem_1fr] gap-y-1 border-l-2 pl-4 sm:col-span-7 sm:col-start-6" style={{ borderColor: project.deep }}>
+                          <dt className="text-mute">Before</dt>
+                          <dd className="text-mute">{d.before}</dd>
+                          <dt className="font-medium" style={{ color: project.deep }}>Now</dt>
+                          <dd className="font-medium" style={{ color: project.deep }}>{d.after}</dd>
+                        </dl>
+                      )}
                     </li>
                   ))}
                 </ul>
@@ -220,6 +223,24 @@ export default async function CaseStudy({ params }: PageProps<"/work/[slug]">) {
                 )}
               </Row>
             ),
+        )}
+
+        {project.chat && (
+          <section className="rule py-[clamp(2.5rem,5vw,4.5rem)]">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2">
+              <h2 className="t-big">A day in the chat</h2>
+              <p className="t-small text-mute">Real messages from the agent, on a demo task list. It plays once when you reach it.</p>
+            </div>
+            <div className="mt-[clamp(1.5rem,3vw,2.5rem)]">
+              <ChatReplay chat={project.chat} deep={project.deep} bright={project.bright} />
+            </div>
+          </section>
+        )}
+
+        {project.ladder && (
+          <Row title="How it earns autonomy">
+            <Ladder ladder={project.ladder} deep={project.deep} />
+          </Row>
         )}
 
         {project.stage && (
@@ -292,32 +313,16 @@ export default async function CaseStudy({ params }: PageProps<"/work/[slug]">) {
       </div>
 
       <div className="wrap pb-[clamp(4rem,9vw,8rem)]">
-        <Row title="Connected to">
-          <ul>
-            {role && (
-              <li className="pb-5">
-                <PageLink href={`/experience#${anchor(role.name)}`} className="group block">
-                  <p className="t-small text-mute">The role behind it</p>
-                  <p className="t-big mt-1 font-medium">
-                    <span className="link">{role.name}</span>
-                  </p>
-                  <p className="t-body mt-1 text-mute">{role.line}</p>
-                </PageLink>
-              </li>
-            )}
-            {kin.map(({ p, tools }) => (
-              <li key={p.slug} className={role || p !== kin[0].p ? "rule py-5" : "pb-5"}>
-                <PageLink href={`/work/${p.slug}`} colour={p.deep} className="block">
-                  <p className="t-small text-mute">Built with the same {tools.length === 1 ? "tool" : `${tools.length} tools`}</p>
-                  <p className="t-big mt-1 font-medium">
-                    <span className="link">{p.name}</span>
-                  </p>
-                  <p className="t-body mt-1 text-mute">{tools.join(", ")}</p>
-                </PageLink>
-              </li>
-            ))}
-          </ul>
-        </Row>
+        {role && (
+          <Row title="The role behind it">
+            <PageLink href={`/experience#${anchor(role.name)}`} className="group block">
+              <p className="t-big font-medium">
+                <span className="link">{role.name}</span>
+              </p>
+              <p className="t-body mt-1 text-mute">{role.line}</p>
+            </PageLink>
+          </Row>
+        )}
       </div>
 
       <nav aria-label="More projects" className="bg-black text-paper">

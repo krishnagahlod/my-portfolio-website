@@ -96,7 +96,15 @@ export const golashApps: GolashApp[] = [
 // `note` says what a visitor meets at the address, such as a sign-in page.
 export type LiveSite = { label: string; url: string; embed?: boolean; allow?: string; poster?: string; note?: string };
 
+// Drafts sit in draftProjects below and never reach the live site, not even in its code.
+// To publish one, move its entry into allProjects and delete its `draft: true` line.
+// Drafts show on a laptop whose .env.local has NEXT_PUBLIC_SHOW_DRAFTS=1.
+
+// `before` and `after` are a short first version and what replaced it, shown only when both were measured or recorded.
+type Note = { title: string; text: string; before?: string; after?: string };
+
 export type Project = {
+  draft?: boolean;
   slug: string;
   name: string;
   kind: string;
@@ -115,15 +123,19 @@ export type Project = {
   numbers: { value: string; label: string }[];
   problem: string;
   built: string[];
-  decisions?: { title: string; text: string }[]; // choices made along the way: what was picked, cut or left for later
-  tested?: { title: string; text: string }[]; // what broke, how it was found, and how I know the fix holds. Measured numbers only.
+  decisions?: Note[]; // choices made along the way: what was picked, cut or left for later
+  tested?: Note[]; // what broke, how it was found, and how I know the fix holds. Measured numbers only.
+  // Stages of trust a system climbs, the one it is on today (`at`, from 0), a limit it never passes, and its measured record.
+  ladder?: { steps: { label: string; text: string }[]; at: number; ceiling: string; asOf: string; record: { value: string; label: string }[] };
+  // A real conversation, replayed message by message. Each group is one moment of the day; `buttons` are the bot's inline buttons, row by row. **Bold** is marked as in Markdown.
+  chat?: { label: string; note?: string; day?: string; messages: { from: "bot" | "me"; text: string; buttons?: string[][] }[] }[];
   writing?: string; // the slug of a piece of writing that goes deeper
   // A step may carry one small picture: `parts` are shares of a whole, `chain` is stages in order, `list` is a set of things with no order. Both only restate the step's own text.
   how: { title: string; text: string; parts?: { label: string; value: number }[]; chain?: string[]; list?: string[] }[];
   gallery?: { src: string; caption: string; phone?: boolean }[]; // `phone` marks an upright phone screen with its own frame
 };
 
-export const projects: Project[] = [
+const allProjects: Project[] = [
   {
     slug: "golash",
     name: "Golash",
@@ -418,6 +430,270 @@ export const projects: Project[] = [
     ],
     gallery: [{ src: "/img/plank-illustration.webp", caption: "The landmark overlay a candidate sees" }],
   },
+  // Every screen shows a made-up workspace, Brightline Studio, from the product's seed data.
+  {
+    slug: "growth-crm",
+    name: "Growth CRM",
+    kind: "A CRM that finds business clients, writes to them and tracks each deal",
+    when: "Oct 2026 to now",
+    role: "Solo builder",
+    stage: {
+      label: "In use with its first client",
+      text: "Growth CRM is my own product. Its first client, an interior design studio, uses it, and I use it to find leads for my own platforms, such as InternPrep AI. No deal has closed through it yet. Every screen on this page shows a made-up workspace, Brightline Studio, from the product's seed data.",
+    },
+    deep: "#123260",
+    bright: "#6EA0E8",
+    summary:
+      "A CRM for small businesses that sell to other businesses. You say in plain words who you want to reach. It finds those people on public web pages and shows where each fact came from. It writes a first message, a person approves it, and it keeps track of the meetings, quotes and agreements that follow. Each client gets its own workspace, set up with a settings file instead of new code.",
+    stack: ["Next.js 16", "React 19", "TypeScript", "Supabase", "Postgres", "Drizzle ORM", "Zod", "Tailwind CSS 4", "OpenAI-compatible models", "Docker", "Vitest", "Playwright"],
+    cover: "/img/cover-growth-crm.webp",
+    film: "/film/growth-crm.mp4",
+    numbers: [
+      { value: "1", label: "settings file to set up a new client, with no new code" },
+      { value: "3", label: "ways to reach people: email from your own mailbox, LinkedIn and WhatsApp" },
+      { value: "5", label: "roles in each workspace, from owner to viewer" },
+      { value: "482", label: "automated tests, all passing on 29 December 2026" },
+    ],
+    problem:
+      "A small business that sells to other businesses wins clients one at a time: spot a new project, find the person behind it, write to them, follow up and send a quote. A CRM keeps the contacts but does not find them, and a tool built around one business has to be rebuilt for the next. I wanted one product that covers the whole path and takes on a new client through settings, not new code.",
+    built: [
+      "You start with a sentence, such as \"Find people responsible for new hotel projects in London\". The app turns it into a search you can check and change before it runs. It then searches the web and the news, reads public pages and saves the companies and people it finds, each with the page and the words the fact came from. Every lead gets a score for how well it fits, a short summary and the recent news that makes it worth contacting now.",
+      "For each lead it drafts an email, a LinkedIn message or a WhatsApp message from that summary and from what the workspace knows about its own business. A person approves each draft before it goes, and email is sent from their own mailbox. Replies are sorted and follow-ups are set. Each deal then moves through meetings, quotes and agreements, and the quotes and agreements are made as PDFs.",
+    ],
+    decisions: [
+      { title: "Settings, not code", text: "Each client is a workspace. Its target industries, roles and cities, how leads are scored, its tone of voice, and its quote and agreement text all sit in one settings file and the database. To keep client names out of the code, a check flags any name listed in a private file that is never committed." },
+      { title: "The database blocks unapproved messages", text: "A message starts as a draft. The database itself refuses to send it until someone allowed to approve has approved it, and any edit after that needs a new approval. In December I added a setting that lets the app approve its own drafts. It is off unless a workspace turns it on." },
+      { title: "Free and local AI models", text: "All AI requests go through one place that works with any OpenAI-compatible model, such as Ollama on my laptop or a free hosted tier. If one model times out or hits a limit, the next one is tried. If none answers, the app uses simple rules instead and says so on screen." },
+      { title: "Public pages only", text: "It follows each site's robots.txt rules and never opens LinkedIn, Facebook, Instagram, X, TikTok or Glassdoor pages. A person is added only when a search result clearly says where they work. LinkedIn and WhatsApp messages are never sent automatically: a person sends each one by hand." },
+    ],
+    tested: [
+      { title: "A yes was filed as not now", text: "On 26 October 2026 a test reply said \"Yes, we are planning a new office fit-out next quarter. Could you share a couple of similar projects?\" The app read \"next quarter\" as a put-off, filed the reply as not now and set a task to check back later. Now words about timing count as not now only when the reply shows no interest and asks nothing. That reply and a real put-off are both unit tests." },
+      { title: "Workspaces cannot see each other", text: "One test reads the database's own list of tables and fails if any table lacks row-level security, the rule that keeps each workspace's rows to itself. Others sign in with different roles and try to read, add, change and move records across workspaces. On 29 December 2026 all 214 integration tests and 268 unit tests passed." },
+    ],
+    how: [
+      { title: "Say who you want to reach", text: "Write it in plain words. The app turns it into a search you can change before it runs.", chain: ["A sentence", "A search", "Check it, then run"] },
+      { title: "Find the people", text: "A background worker searches, reads public pages and saves companies and people with their sources. Each lead gets a score for how well it fits.", list: ["SearXNG", "Serper", "Tavily", "Brave", "Firecrawl", "GDELT", "Publisher RSS feeds"] },
+      { title: "Read about each lead", text: "Each lead gets a short summary with its sources and the recent news behind it, such as a planning approval. You mark it a good fit, not a fit, or skip it." },
+      { title: "Write and approve", text: "The AI writes a first message from the summary and the workspace's own details. A person approves it, and email goes from their own mailbox.", chain: ["Draft", "Waiting for approval", "Approved", "Queued", "Sent"] },
+      { title: "Close the deal", text: "Replies are sorted and follow-ups set. The deal then moves through meetings with calendar invites, quotes, and agreements made as PDFs.", chain: ["Reply", "Meeting", "Quote", "Agreement"] },
+    ],
+    gallery: [
+      { src: "/img/growth-crm-plan.webp", caption: "You say who you want to reach, in one sentence" },
+      { src: "/img/growth-crm-review.webp", caption: "Each lead shows the news behind it and where it came from" },
+      { src: "/img/growth-crm-inbox.webp", caption: "The first message waits for a person to approve it" },
+    ],
+  },
+  {
+    slug: "golash-studio",
+    name: "Golash Studio",
+    kind: "Content engine for short videos",
+    when: "Nov 2026 to now",
+    role: "Solo builder, part of Golash",
+    stage: {
+      label: "In regular use, for my own apps",
+      text: "I run it on my laptop to make the videos and posts for the Golash apps, which are in soft launch. It is not offered to anyone else, and every post still waits for my approval.",
+    },
+    deep: "#022C22",
+    bright: "#34D399",
+    summary:
+      "My content engine for the Golash apps. A short brief goes in, and a vertical video with its full post kit comes out, checked for numbers that have no source and approved by me before anything is posted.",
+    stack: ["Python", "FastAPI", "Next.js 16", "HyperFrames", "GSAP", "Playwright", "Gemini", "Kokoro", "faster-whisper", "ElevenLabs", "FFmpeg", "Cloudflare R2", "Buffer"],
+    cover: "/img/cover-golash-studio.webp",
+    film: "/film/golash-studio.mp4",
+    numbers: [
+      { value: "80+", label: "campaigns built, each in its own folder" },
+      { value: "38+", label: "of them posted" },
+      { value: "140+", label: "posts sent across three channels" },
+      { value: "2", label: "approvals by me before a post can go out" },
+    ],
+    problem:
+      "Five student apps need a steady run of short videos and posts, and I am the only person making them. A model writing the scripts can state a number that nothing backs up.",
+    built: [
+      "Golash Studio is the engine I use to make the short videos for the Golash apps. I give it a product and an angle, and it returns a vertical reel with a wide cut, a poster, a thumbnail, a slide carousel, captions and the post text, all in one campaign folder. It grew out of a separate project where I made the first golash motion films in October 2026.",
+      "A free-tier model drafts the script from the product facts, a checker rejects any number it cannot find in them, and the film is voiced, built from real product screens, rendered and measured by a QA gate. A small local dashboard runs the same steps, with a button for each approval. Later campaigns are directed films with their own look and voice cast, built on the same voice, mix, check and kit tools.",
+    ],
+    decisions: [
+      { title: "One facts file for every script", text: "Scripts draw only on one facts file, exported from the product catalog in the golash.in site's code. The checker looks up every number there, so a figure has to be in the catalog before any video can say it." },
+      { title: "A person approves twice", text: "The engine drafts, renders and packages on its own, but it cannot post. I approve the script before the render and watch the finished video before it is marked approved, and the posting step refuses anything that is not." },
+      { title: "Free tools first", text: "No billed API is called. Drafts use a free model tier, music and sound effects come from a free library, and captures run in a local browser. The voices were local or free apart from a paid voice plan for InternPrep AI, which ended in December 2026, and free neural voices replaced it." },
+      { title: "Ten looks instead of one", text: "The early films shared one dark violet look, and it started to repeat. I wrote a style book of ten looks, and no two posts in a row share a look, a story device or a music track.", before: "One look on every film", after: "Ten looks, never the same twice in a row" },
+    ],
+    tested: [
+      { title: "Text lost on a mint background", text: "The first OnTrack reel failed the build check because its text did not stand out enough from OnTrack's mint brand colour. The builder now picks a readable text colour for each brand, and the rerun passed the QA gate at 24.8 seconds." },
+      { title: "Files that never reached the server", text: "Dragging campaign folders into the storage dashboard silently dropped some files, and two carousel slides were served from a stale cache. The upload tool now compares every file's bytes with what the media server holds and uploads only what is missing or different." },
+    ],
+    how: [
+      { title: "Brief", text: "I give it a product and an angle. A free-tier model drafts the lines from the product facts and picks captured screens by what each one shows. If the model is unavailable, a template built from the same facts takes over.", chain: ["Product and angle", "Drafted lines", "Matched screens"] },
+      { title: "Check", text: "Every line goes through a checker. A number that is not in the facts file or the captured screens fails, apart from the small numbers one to five, and so do banned words, other companies' names and any mention of money. A failed draft goes back to the model with the errors, and when the retries run out a template or a hand fix takes over.", list: ["Unsourced numbers", "Banned words", "Other brands", "Money mentions"] },
+      { title: "Build and render", text: "The engine voices the script, builds the film in HyperFrames from real product captures, checks the build for errors and renders a vertical and a wide cut, then the poster, thumbnail and carousel.", chain: ["Lint", "Voice", "Build", "Check", "Render"] },
+      { title: "QA gate", text: "A script measures what a machine can: size, codec, sound, length, loudness, true peak, a blank poster, a missing file, a long title, a hook over twelve words, the wide cut and the claims once more. Any failure marks the campaign blocked, and a clean run marks it ready for my review." },
+      { title: "Approve and post", text: "I watch it and approve it. An upload tool checks every file against the media server, and posts go out through a scheduling tool as drafts or queued posts, with the caption never reworded. A generated index lists every campaign with its status and posting dates.", chain: ["Ready for review", "Approved", "Uploaded", "Scheduled"] },
+    ],
+    gallery: [
+      { src: "/img/golash-studio-check.webp", caption: "The real script passes the checker before anything is voiced or rendered" },
+      { src: "/img/golash-studio-qa.webp", caption: "The QA report of a posted reel, before a person watches it" },
+      { src: "/img/golash-studio-kit.webp", caption: "One brief's post kit: reel, thumbnail, carousel, post text and captions" },
+    ],
+  },
+  // Every screen shows a made-up company, Acme Robotics, from the product's own test data.
+  {
+    slug: "diligence-desk",
+    name: "Diligence Desk",
+    kind: "First-pass company research with a source quote for every figure",
+    when: "Aug 2026 to now",
+    role: "Solo builder",
+    stage: {
+      label: "Working prototype",
+      text: "Diligence Desk is my own project and a working prototype. It runs on my own machine and has no public site. Every screen on this page shows a made-up company, Acme Robotics, from the product's test data.",
+    },
+    deep: "#1D5A48",
+    bright: "#F3DC8F",
+    summary:
+      "Type a company name and it fills a due-diligence checklist from the web and from documents you upload. It keeps an answer only when a word-for-word quote backs it, and an analyst accepts, corrects or rejects each finding.",
+    stack: ["Python", "FastAPI", "SQLite", "Pydantic", "OpenAI-compatible models", "SearXNG", "Docker", "JavaScript, no build step", "openpyxl", "ReportLab"],
+    cover: "/img/cover-diligence-desk.webp",
+    film: "/film/diligence-desk.mp4",
+    numbers: [
+      { value: "99", label: "core parameters in three layers, plus optional sector packs" },
+      { value: "40", label: "yes/no checks in the screening memo, in seven dimensions" },
+      { value: "0", label: "answers without a verified quote in the last benchmark of 168 answers" },
+      { value: "54.8%", label: "precision against hand-written answer keys, with 39.7% coverage" },
+    ],
+    problem:
+      "A first look at a company means collecting facts from many pages, and a figure with no source is hard to trust. A model that fills in a form quickly also fills it in wrongly. My first build, checked against a hand-written answer key, got about a third of its answers right, a third wrong but shown as found, and a third missed.",
+    built: [
+      "Diligence Desk takes a company name and fills a checklist of 99 core parameters in three layers: a 29-parameter screen, a 41-parameter deep dive and 29 confirmatory items that usually sit in the company's own records. It reads the web and any documents I upload, and keeps an answer only when a word-for-word quote from a source backs it. The quote and its source sit next to every figure.",
+      "An analyst accepts, corrects or rejects each finding with the keys A, C and R. On top of the checklist it writes a screening memo: a scorecard of 40 yes/no checks, the questions to ask the founders and the documents to request. The report exports to PDF, Excel and JSON.",
+    ],
+    decisions: [
+      { title: "Three layers, not one long list", text: "Investors work in stages, so a first look should not cost the whole list. The screen asks 29 questions, the deep dive adds 41, and the confirmatory layer holds what only a data room has. In one measured run the screen took 4.0 minutes and answered 27 of 29." },
+      { title: "Unknown is not a score", text: "A check that nothing answers counts neither for nor against. It becomes a question for the founders, and a dimension's score is withheld when fewer than a third of its checks could be answered." },
+      { title: "Code does the sums", text: "Margins, growth and ratios are calculated in code from answered inputs only. If an input is missing, the metric reads not calculable. I removed the fixed values the first build showed as calculated." },
+      { title: "A person has the last word", text: "Confidence is computed from the source quality and the checks, never taken from the model. Analyst decisions are stored per company and applied again on later runs." },
+    ],
+    tested: [
+      { title: "The first build answered with confidence and was often wrong", text: "On 16 December 2026 I read it against a hand-written answer key for one company. It had written a made-up revenue history into every report and a fixed growth string labelled as calculated. A customer count was really an employee count. I rebuilt the engine around quote-verified evidence and took out the fixed values." },
+      { title: "Four answer keys score it after every change", text: "The keys cover four Indian companies and 242 rows. The last run on free models scored 54.8% precision and 39.7% coverage, with no answer lacking a verified quote. The same company scored between 44.9% and 67.5% in four runs on one day, because a different free model answered each time, so I read the numbers as an early indication. The offline test suite has 135 tests." },
+    ],
+    how: [
+      { title: "Find the company", text: "The engine resolves the legal entity and registration number. Nothing is guessed: a field is kept only if it appears in a page that was actually fetched.", chain: ["Company name", "Legal entity and registration number", "Only fetched pages count"] },
+      { title: "Collect and rank sources", text: "Uploaded documents come first, then official registries, the company's own site and web searches planned from the parameters. Every source gets a quality tier.", list: ["1 Registry or regulatory filing", "2 The company's own statements", "3 Established press", "4 Databases and trade sites", "5 Other web pages"] },
+      { title: "Extract, then check in code", text: "A language model reads a few parameters at a time and must return an exact quote. Code drops the answer unless the quote is really in the source, the value is in the quote, the quote is about the right topic and company, and the value has the right type. A second model then re-reads what survived.", chain: ["The model returns a quote", "Code checks quote, value, topic and type", "A second model re-reads"] },
+      { title: "Calculate and cross-check", text: "Margins, growth and ratios are calculated from answered inputs. Each figure the company states about itself is set against independent sources and marked confirmed, differs or unconfirmed.", chain: ["Answered inputs", "Calculated in code", "Checked against independent sources"] },
+      { title: "Review and write the memo", text: "The analyst decides on each finding. The memo is written from verified findings only: each sentence lists the findings it rests on and is dropped if it has no valid citation.", chain: ["Analyst decision", "Memo from verified findings", "PDF, Excel and JSON"] },
+    ],
+    gallery: [
+      { src: "/img/diligence-desk-evidence.webp", caption: "Every figure sits beside its quote, shown in the source page" },
+      { src: "/img/diligence-desk-review.webp", caption: "Accepted, corrected and rejected findings in the review list" },
+      { src: "/img/diligence-desk-memo.webp", caption: "The screening memo says when too few checks could be answered" },
+    ],
+  },
+  {
+    slug: "personal-agent",
+    name: "Personal Agent",
+    kind: "Human-in-the-loop operations agent",
+    when: "Dec 2026 to now",
+    role: "Sole designer and engineer",
+    stage: {
+      label: "In daily use, in shadow mode",
+      text: "The agent runs every day across my own projects. It is in shadow mode: it records a prediction before each decision I make and is not yet allowed to act on its own.",
+    },
+    deep: "#0B3A45",
+    bright: "#7FE0E8",
+    summary:
+      "A Telegram-based agent that runs task triage, reminders and daily check-ins across my products. It reads links, documents and voice notes, watches my apps for errors, and earns autonomy only through a measured record of agreement.",
+    stack: ["Python", "Telegram Bot API", "PostgreSQL", "Groq", "Claude", "MCP", "Langfuse", "AWS"],
+    cover: "/img/cover-personal-agent.webp",
+    film: "/film/personal-agent.mp4",
+    numbers: [
+      { value: "12", label: "commands in a single interface" },
+      { value: "95%", label: "agreement over 50 decisions required before it acts alone" },
+      { value: "16 of 16", label: "reminder times correct once time parsing moved into code" },
+      { value: "$0", label: "running cost to date, on free-tier models and credits" },
+    ],
+    problem:
+      "Fixed-time reminders become background noise within days, and task lists do not notice when work has stalled. Running several products at once needs one system that holds the context of every project, intervenes only when it matters, and makes neglected work visible.",
+    built: [
+      "A single Telegram interface for task capture, triage and follow-up. New tasks are sorted into today, this week, later or drop. Reminders are set from plain language. Links, photos, PDFs and voice notes are read and filed, and an app error becomes a GitHub issue once I approve it.",
+      "A daily rhythm of at most three check-ins. The morning brief ranks the day's work and gives each task a first step. An afternoon nudge is sent only when rules say it is needed. The evening review surfaces the longest-stalled task and asks whether to do it, move it or drop it.",
+    ],
+    decisions: [
+      { title: "Varied timing and tone to beat alert fatigue", text: "The first version sent the same message at 10:30 every day, and it was soon ignored. The brief now lands within 40 minutes either side of 10:30 and is written conversationally. Now it gets read.", before: "10:30 sharp, same words, ignored", after: "10:30 ± 40 min, conversational, read" },
+      { title: "The model extracts, code computes", text: "Left to resolve \"at 6\" on its own, the model got the time wrong in 1 of 16 test cases. It now only extracts my words into a fixed schema, and deterministic code computes the time: 16 of 16 correct.", before: "Model does the time maths: 1 of 16 wrong", after: "Code does the time maths: 16 of 16 right" },
+      { title: "Rules decide whether to speak", text: "Before any model call, code checks that a task is due today, that nothing was completed or logged today, and that I am not in or near a meeting. On about one day in three, the agent stays silent." },
+      { title: "Narrow scope by design", text: "General agents from the large AI labs browse, book and act across thousands of apps, and do that better. This one has a narrower job: read-only access to my own products' databases, on a server I control." },
+    ],
+    // Autonomy is earned per kind of decision (docs/02-judgment-layer.md in the agent's repo). Record from its decision log.
+    ladder: {
+      steps: [
+        { label: "Shadow mode", text: "It predicts, I decide. Every prediction and my answer go into the decision log." },
+        { label: "Draft and approve", text: "It drafts the action and waits for Approve, Edit or Reject in Telegram." },
+        { label: "Acts alone", text: "Only after 50 logged cases with at least 95% agreement over the last 50, and only for low-stakes, reversible actions. One serious miss demotes it." },
+      ],
+      at: 0,
+      ceiling: "Anything involving money, other people or my name never goes past draft and approve.",
+      asOf: "23 December 2026",
+      record: [
+        { value: "13", label: "predictions logged" },
+        { value: "3", label: "answered by me" },
+        { value: "1", label: "matched my answer" },
+      ],
+    },
+    // The path one message takes, in order.
+    how: [
+      { title: "A message arrives", text: "Twelve commands cover the day, including /focus, /t, /remind, /issue, /review, /stats and /pause. Plain language works too: \"done with the Attempt bug\" closes the task. Links, photos, PDFs and voice notes are read and filed.", list: ["/focus", "/t", "/remind", "/issue", "/review", "/stats", "/pause"] },
+      { title: "Rules check first", text: "Before any model call, code checks what is due, what was already done or logged today, and whether I am in or near a meeting. Context comes from read-only access to my products' databases, so it can report daily metrics and catch app errors without the ability to change anything." },
+      { title: "The model drafts", text: "Routine calls go to free-tier models on Groq, and Claude handles only capped drafting. The model extracts my words into fixed schemas; code does every calculation." },
+      { title: "Approval, then the log", text: "Anything written outside its own database waits for my approval in Telegram, and the outcome goes into the decision log that decides its autonomy.", chain: ["Agent drafts", "I approve", "Action runs", "Decision logged"] },
+      { title: "Memory and a kill switch", text: "Facts it learns about me are stored only once I approve them, and a single command halts every AI call. It runs on a small AWS instance covered by credits." },
+    ],
+    // Transcribed word for word from the agent's real output on a demo task list (films/personal-agent/MESSAGES.md).
+    chat: [
+      {
+        label: "Morning brief",
+        note: "10:22. The day ranked, each task with a first step",
+        messages: [
+          {
+            from: "bot",
+            text: "1. **#1 Fix the Attempt scorecard rounding bug** – 60 min. First step: open the repo, run tests to see the rounding failure.\n2. **#2 Record the OnTrack demo for the landing page** – 45 min. First step: set mic and screen, hit record.\n3. **Stretch walk** – 15 min. First step: step outside, breathe, get 15 min away from the screen.",
+            buttons: [["✓ #1 Fix the Attempt scorecard"], ["✓ #2 Record the OnTrack demo"], ["📋 Today’s numbers"]],
+          },
+        ],
+      },
+      {
+        label: "Afternoon nudge",
+        note: "16:40. Sent only because the rules called for it",
+        day: "Tue 22 Dec",
+        messages: [
+          {
+            from: "bot",
+            text: "#2, the OnTrack demo for your landing page — one day old. Open the app, record the 30-second walkthrough, upload it. **~10 min total.** OnTrack is live and users need to see what it looks like before they stay.\n\nTap done when it’s up.",
+            buttons: [["✓ #2 Record the OnTrack demo"], ["#2 → Later", "#2 → Drop"]],
+          },
+        ],
+      },
+      {
+        label: "Evening review",
+        note: "22:35. The longest-stalled task: do it, move it or drop it",
+        messages: [
+          {
+            from: "bot",
+            text: "Nothing logged today.\n\nTonight: #1 Fix the Attempt scorecard rounding bug. Four days old, and it is likely a small fix. Spend 20 min, then sleep.\n\nTomorrow first: #2 Record the OnTrack demo. First step: open the landing page and write the two lines you will say while recording.\n\n#1 is four days old. Do it tonight, move it to LATER, or drop it?",
+            buttons: [["✓ #1 Fix the Attempt scorecard"], ["#1 → Today", "#1 → Later", "#1 → Drop"]],
+          },
+        ],
+      },
+      {
+        label: "Plain words",
+        note: "Next day, 15:20. A task closed without a command",
+        day: "Wed 23 Dec",
+        messages: [
+          { from: "me", text: "done with the Attempt bug" },
+          { from: "bot", text: "✓ Done: #1 Fix the Attempt scorecard rounding bug\n4 open. Wrong one? Undo below.", buttons: [["↩ Undo #1"]] },
+        ],
+      },
+    ],
+  },
   {
     slug: "sustainability-cell",
     name: "Sustainability Cell",
@@ -509,6 +785,12 @@ export const projects: Project[] = [
     ],
   },
 ];
+
+// Written so the build drops drafts entirely: the flag is replaced by a constant, and the unused list is removed from the page code.
+const draftProjects: Project[] = [];
+
+export const projects = process.env.NEXT_PUBLIC_SHOW_DRAFTS === "1" ? [...allProjects.slice(0, -2), ...draftProjects, ...allProjects.slice(-2)] : allProjects;
+
 
 // Golash and its two apps are presented in the Golash section, so the work drum shows everything else.
 const inGolash = ["golash", "internprep-ai", "opportunity-os"];
