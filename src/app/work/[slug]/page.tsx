@@ -11,7 +11,7 @@ import { LiveTrigger } from "@/components/Live";
 import ScrollWords from "@/components/ScrollWords";
 import Strip from "@/components/Strip";
 import { Lines, Parallax } from "@/components/motion";
-import { anchor, golashApps, projects } from "@/content";
+import { anchor, golashApps, projects, writing } from "@/content";
 
 // Only the projects listed in the content file exist; any other address is a real 404.
 export const dynamicParams = false;
@@ -51,7 +51,7 @@ const behind: Record<string, { name: string; line: string }> = {
 
 function Row({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="rule grid gap-x-8 gap-y-6 py-[clamp(2.5rem,5vw,4.5rem)] md:grid-cols-12">
+    <section data-section={title} className="rule grid gap-x-8 gap-y-6 py-[clamp(2.5rem,5vw,4.5rem)] md:grid-cols-12">
       <h2 className="t-big md:sticky md:top-24 md:col-span-4 md:self-start">{title}</h2>
       <div className="md:col-span-8">{children}</div>
     </section>
@@ -66,12 +66,13 @@ export default async function CaseStudy({ params }: PageProps<"/work/[slug]">) {
   const next = projects[(index + 1) % projects.length];
   const prev = projects[(index + projects.length - 1) % projects.length];
   const role = behind[project.slug];
+  const pieces = writing.filter((w) => w.project === project.slug);
   // The live window is offered when at least one of the project's sites can be shown in a frame.
   const offer = project.live?.some((s) => s.embed) ? { title: project.name, sites: project.live, poster: project.cover, ground: project.deep } : null;
 
   return (
     <article>
-      <header className="wrap pb-[clamp(2rem,4vw,3.5rem)] pt-[clamp(6.5rem,10vw,8.5rem)] text-paper" style={{ background: project.deep }}>
+      <header data-section="Top" className="wrap pb-[clamp(2rem,4vw,3.5rem)] pt-[clamp(6.5rem,10vw,8.5rem)] text-paper" style={{ background: project.deep }}>
         <p className="t-small flex flex-wrap gap-x-6 gap-y-1">
           <PageLink href="/work" className="link">
             All work
@@ -167,6 +168,12 @@ export default async function CaseStudy({ params }: PageProps<"/work/[slug]">) {
         </dl>      </div>
 
       <div className="wrap pb-[clamp(4rem,9vw,8rem)]">
+        {project.why && (
+          <Row title="Why I built it">
+            <p className="t-big max-w-[46ch]">{project.why}</p>
+          </Row>
+        )}
+
         <Row title="The problem">
           <ScrollWords text={project.problem} className="t-big max-w-[38ch]" />
         </Row>
@@ -180,7 +187,7 @@ export default async function CaseStudy({ params }: PageProps<"/work/[slug]">) {
         </Row>
 
         {/* The steps run the full width of the page as a line that plays itself */}
-        <section className="rule py-[clamp(2.5rem,5vw,4.5rem)]">
+        <section data-section="How it works" className="rule py-[clamp(2.5rem,5vw,4.5rem)]">
           <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2">
             <h2 className="t-big">How it works</h2>
             <p className="t-small text-mute">{project.how.length} steps. It plays through once; pick any step to stay on it.</p>
@@ -216,17 +223,12 @@ export default async function CaseStudy({ params }: PageProps<"/work/[slug]">) {
                     </li>
                   ))}
                 </ul>
-                {title !== "Decisions I made" && project.writing && (
-                  <PageLink href={"/writing/" + project.writing} className="link t-body mt-4 inline-block font-medium">
-                    Read how I test it
-                  </PageLink>
-                )}
               </Row>
             ),
         )}
 
         {project.chat && (
-          <section className="rule py-[clamp(2.5rem,5vw,4.5rem)]">
+          <section data-section="A day in the chat" className="rule py-[clamp(2.5rem,5vw,4.5rem)]">
             <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2">
               <h2 className="t-big">A day in the chat</h2>
               <p className="t-small text-mute">Real messages from the agent, on a demo task list. It plays once when you reach it.</p>
@@ -240,6 +242,21 @@ export default async function CaseStudy({ params }: PageProps<"/work/[slug]">) {
         {project.ladder && (
           <Row title="How it earns autonomy">
             <Ladder ladder={project.ladder} deep={project.deep} />
+          </Row>
+        )}
+
+        {pieces.length > 0 && (
+          <Row title="I wrote about it">
+            <ul>
+              {pieces.map((w, i) => (
+                <li key={w.slug} className={`py-5 ${i > 0 ? "rule" : "pt-0"}`}>
+                  <PageLink href={"/writing/" + w.slug} colour={project.deep} className="link t-lead font-medium">
+                    {w.title}
+                  </PageLink>
+                  <p className="t-body mt-2 max-w-[62ch] text-mute">{w.summary}</p>
+                </li>
+              ))}
+            </ul>
           </Row>
         )}
 
@@ -258,7 +275,10 @@ export default async function CaseStudy({ params }: PageProps<"/work/[slug]">) {
                     <span aria-hidden className="h-3 w-3 shrink-0" style={{ background: a.color }} />
                     {a.name}
                   </p>
-                  <p className="t-body col-span-12 text-mute sm:col-span-5">{a.what}</p>
+                  <div className="t-body col-span-12 text-mute sm:col-span-5">
+                    <p>{a.what}</p>
+                    {a.why && <p className="mt-3 text-ink">{a.why}</p>}
+                  </div>
                   <p className="t-small col-span-12 sm:col-span-3 sm:text-right">
                     {a.caseStudy ? (
                       <PageLink href={`/work/${a.caseStudy}`} colour={projects.find((p) => p.slug === a.caseStudy)?.deep} className="link">
@@ -278,7 +298,7 @@ export default async function CaseStudy({ params }: PageProps<"/work/[slug]">) {
 
         {/* Screens run the full width of the page: phones stand upright, wide screens keep their own shape */}
         {project.gallery && (
-          <section className="rule py-[clamp(2.5rem,5vw,4.5rem)]">
+          <section data-section="Screens" className="rule py-[clamp(2.5rem,5vw,4.5rem)]">
             <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2">
               <h2 className="t-big">Screens</h2>
               {project.gallery.length > 1 && <p className="t-small text-mute">{project.gallery.length} screens. Use the arrows, or drag sideways.</p>}

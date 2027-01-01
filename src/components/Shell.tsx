@@ -7,7 +7,7 @@ export default function Shell({ children }: { children: ReactNode }) {
     <>
       <div className="relative z-10 bg-paper">{children}</div>
       {/* The contact section is pinned under the page, so links jump to this marker at the end of the content */}
-      <div id="contact" aria-hidden />
+      <div id="contact" data-section="Contact" aria-hidden />
       <Contact />
     </>
   );

@@ -3,11 +3,13 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { person } from "@/content";
 
 // Every section has its own page. Contact is left off the narrowest screens, because every page ends with it.
 const items: { text: string; href: string; wide?: boolean }[] = [
   { text: "Work", href: "/work" },
   { text: "Experience", href: "/experience" },
+  { text: "Writing", href: "/writing", wide: true },
   { text: "About", href: "/about" },
   { text: "Contact", href: "/contact", wide: true },
   { text: "Résumé", href: "/resume" },
@@ -50,12 +52,16 @@ export default function Nav() {
         <span className="sm:hidden">KG</span>
         <span className="max-sm:hidden">Krishna Gahlod</span>
       </Link>
-      <nav aria-label="Primary" className="pointer-events-auto flex items-center gap-4 text-[0.95rem] sm:gap-8">
+      <nav aria-label="Primary" className="pointer-events-auto flex items-center gap-4 text-[0.95rem] sm:gap-5 lg:gap-8">
         {items.map((item) => (
           <Link key={item.href} href={item.href} aria-current={path.startsWith(item.href) ? "page" : undefined} className={"link py-2 aria-[current]:font-medium" + (item.wide ? " max-sm:hidden" : "")}>
             {item.text}
           </Link>
         ))}
+        {/* Black text under difference blending shows the page through it, so the button always contrasts with its ground */}
+        <a href={person.booking} target="_blank" rel="noopener noreferrer" className="bg-white px-4 py-2 font-medium text-black transition-opacity duration-300 hover:opacity-75 max-md:hidden">
+          Book a call
+        </a>
       </nav>
     </header>
   );

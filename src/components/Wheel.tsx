@@ -49,9 +49,9 @@ export default function Wheel() {
   const embeds = current.live?.some((s) => s.embed);
 
   return (
-    <section id="work" aria-label="Selected work" className="bg-black">
+    <section data-section="Selected work" id="work" aria-label="Selected work" className="bg-black">
       {/* Wide screens: scroll turns a drum of titles */}
-      <motion.div ref={ref} className="wheel-desktop text-paper" style={{ backgroundColor: background, clipPath, height: `${n * 66 + 30}vh` }}>
+      <motion.div ref={ref} className="wheel-desktop text-paper" style={{ backgroundColor: background, clipPath, height: `${n * 44 + 30}vh` }}>
         <div className="wrap sticky top-0 grid h-screen grid-cols-12 items-center gap-x-8 overflow-hidden">
           <h2 className="t-small absolute left-[var(--pad)] top-24">Selected work</h2>
 

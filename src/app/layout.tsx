@@ -6,6 +6,7 @@ import "lenis/dist/lenis.css";
 import "./globals.css";
 import { CurtainProvider } from "@/components/Curtain";
 import { LiveProvider } from "@/components/Live";
+import ScrollBar from "@/components/ScrollBar";
 import { SmoothScroll } from "@/components/motion";
 import Nav from "@/components/Nav";
 
@@ -38,10 +39,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           Skip to content
         </a>
         <noscript>
-          <style>{".intro{display:none}"}</style>
+          <style>{".intro{display:none}html{scrollbar-width:auto!important}"}</style>
         </noscript>
         <Intro />
         <SmoothScroll>
+          <ScrollBar />
           <CurtainProvider>
             <LiveProvider>
               <Nav />

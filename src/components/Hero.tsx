@@ -35,7 +35,7 @@ export default function Hero() {
   const portraitY = useTransform(scrollYProgress, [0, 1], ["0%", "14%"]);
 
   return (
-    <section ref={ref} className="wrap relative flex min-h-[100svh] flex-col justify-end overflow-hidden pb-7 pt-28">
+    <section data-section="Top" ref={ref} className="wrap relative flex min-h-[100svh] flex-col justify-end overflow-hidden pt-28">
 
       {/* The figure stands on the rule above the meta row */}
       <motion.div
@@ -74,11 +74,15 @@ export default function Hero() {
           <a href={"mailto:" + person.email} className="px-5 py-3 shadow-[inset_0_0_0_1.5px_currentColor] transition-colors duration-300 hover:bg-black hover:text-paper">
             Email me
           </a>
+          {/* Phones have no room for this in the menu */}
+          <a href={person.booking} target="_blank" rel="noopener noreferrer" className="px-5 py-3 shadow-[inset_0_0_0_1.5px_currentColor] md:hidden">
+            Book a call
+          </a>
         </p>
       </motion.div>
 
       <motion.div
-        className="rule t-small relative z-10 mt-9 grid grid-cols-2 gap-x-6 gap-y-3 bg-paper pt-5 md:grid-cols-4"
+        className="rule t-small relative z-10 mt-9 grid grid-cols-2 gap-x-6 gap-y-3 bg-paper pb-7 pt-5 md:grid-cols-4"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.8, ease: OUT, delay: delay + 0.55 }}

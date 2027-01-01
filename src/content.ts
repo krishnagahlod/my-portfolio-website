@@ -11,6 +11,8 @@ export const person = {
   booking: "https://cal.com/krishna-gahlod-hvdsvf/30min",
   seeking: "Open to internships now and full-time roles from 2027",
   ideal: "Ideally AI product manager or forward deployed engineer",
+  // Why I build, on the About page.
+  why: "When I see something that causes trouble, for me or for people around me, I can't leave it as an idea. I try building something for it. Some of those things work and some don't, but I always try.",
   intro:
     "I work where product and engineering meet: I decide what to build, then build and ship it. So far: five live apps at Golash, a mindset training product with 200+ users, and conversational AI agents at Accenture.",
 };
@@ -25,6 +27,7 @@ export type GolashApp = {
   film?: string; // a short film about the app, played in place of the tour
   shot: string;
   caseStudy?: string;
+  why?: string; // for the apps without a case study of their own
   stats?: { value: string; label: string }[];
 };
 
@@ -64,6 +67,7 @@ export const golashApps: GolashApp[] = [
     color: "#F59E0B",
     tagline: "From case brief to final deck, faster.",
     what: "A coach for case competitions that guides a team from the brief to the deck without writing the answer for them.",
+    why: "I was in several case competitions at once, each with a different team. Every team had to find its own way to coordinate, and a good deck needs good guidance. I thought others must have the same problem, so I started on a structured way to get that help.",
     url: "https://finalist.golash.in",
     shot: "/img/cover-finalist.webp",
     tour: "/tour/finalist.mp4",
@@ -74,6 +78,7 @@ export const golashApps: GolashApp[] = [
     color: "#22C9A0",
     tagline: "Never miss a deadline.",
     what: "Deadlines, reminders, timetable and attendance on your phone, with a shared setup for class reps.",
+    why: "I had built a small tool for myself that helped me plan the day and keep a log of things. It worked for me, so I thought it could become a product that helps others manage their time.",
     url: "https://ontrack.golash.in",
     shot: "/img/cover-ontrack.webp",
     tour: "/tour/ontrack.mp4",
@@ -84,6 +89,7 @@ export const golashApps: GolashApp[] = [
     color: "#F43F5E",
     tagline: "Turn any exam PDF into a real timed test.",
     what: "Upload a past paper and sit it as a timed computer-based test. The PDF and your score stay on your device.",
+    why: "A friend preparing for the CAT exam had previous years' papers, but no way to sit them like a real mock test. He asked if I could build one. Many students prepare without a paid test series, so I made it for any paper they already have.",
     url: "https://attempt.golash.in",
     shot: "/img/cover-attempt.webp",
     tour: "/tour/attempt.mp4",
@@ -121,6 +127,7 @@ export type Project = {
   film?: string; // a short film about the project (16:9, with music). Plays in place of the tour, and with a sound button on the case study page
   example?: { prompt: string; rules: string[] }; // typographic cover when there is no screenshot
   numbers: { value: string; label: string }[];
+  why?: string; // the real moment that started it, in the owner's own words
   problem: string;
   built: string[];
   decisions?: Note[]; // choices made along the way: what was picked, cut or left for later
@@ -129,7 +136,6 @@ export type Project = {
   ladder?: { steps: { label: string; text: string }[]; at: number; ceiling: string; asOf: string; record: { value: string; label: string }[] };
   // A real conversation, replayed message by message. Each group is one moment of the day; `buttons` are the bot's inline buttons, row by row. **Bold** is marked as in Markdown.
   chat?: { label: string; note?: string; day?: string; messages: { from: "bot" | "me"; text: string; buttons?: string[][] }[] }[];
-  writing?: string; // the slug of a piece of writing that goes deeper
   // A step may carry one small picture: `parts` are shares of a whole, `chain` is stages in order, `list` is a set of things with no order. Both only restate the step's own text.
   how: { title: string; text: string; parts?: { label: string; value: number }[]; chain?: string[]; list?: string[] }[];
   gallery?: { src: string; caption: string; phone?: boolean }[]; // `phone` marks an upright phone screen with its own frame
@@ -160,6 +166,7 @@ const allProjects: Project[] = [
       { value: "11", label: "free tools that run in the browser" },
       { value: "1", label: "person designing, building and running it" },
     ],
+    why: "I started in April 2026, after my exams, just to learn AI automation. The apps came one at a time, each from a problem that I or someone near me had.",
     problem:
       "Student life in India runs on scattered tools. One site for attendance maths, another for a resume check, a WhatsApp group for deadlines and a forwarded message for internship leads. Each solves a sliver, none of them know about each other, and most ask you to sign up before they help.",
     built: [
@@ -207,6 +214,7 @@ const allProjects: Project[] = [
       { value: "5,000+", label: "benchmark resume points searched by similarity" },
       { value: "99%", label: "uptime through heavy inference bursts" },
     ],
+    why: "In July, the third-year students at my college were getting ready for intern season: resumes, resume reviews and case interviews. I had done the same a year earlier, mostly alone, and practising cases by talking to an AI chatbot did not work well. So I built this for my juniors. Then my friends and I started using it ourselves, and it grew into the main product of Golash.",
     problem:
       "Interview preparation is fragmented between generic question lists, scattered advice and practice that looks nothing like the role a student is targeting. Mock interviews with seniors are scarce in placement season, and most AI tools simply agree with whatever you say.",
     built: [
@@ -224,7 +232,6 @@ const allProjects: Project[] = [
       { title: "The test raised false alarms", text: "The answer-key flags that remained were replies that only restated the case objective. A keyword check cannot tell that from a real leak, so I added a written rubric and a second model that marks each reply against it." },
       { title: "Rerun on every prompt change", text: "16 candidate messages in seven categories now run against the real prompt with one command. On 7 December 2026, 13 of 16 passed, with a median reply of 1.5 seconds. The three failures are listed in the write-up." },
     ],
-    writing: "how-i-test-an-ai-interviewer",
     how: [
       { title: "Read the resume", text: "Gemini parses the resume. Each bullet is embedded and matched with pgvector similarity search against 5,000+ benchmark bullets, so feedback points to a stronger real example.", chain: ["Gemini parses the resume", "Each bullet is embedded", "pgvector matches 5,000+ benchmark bullets"] },
       { title: "Let code direct the interview", text: "A state machine moves a case through four phases: prompt, structuring, analysis and synthesis. Code chooses every turn and the model only writes the words, which keeps interviews on track.", chain: ["Prompt", "Structuring", "Analysis", "Synthesis"] },
@@ -259,6 +266,7 @@ const allProjects: Project[] = [
       { value: "10", label: "ingestion workflows" },
       { value: "15%", label: "more matches from behavioural feedback" },
     ],
+    why: "This is the first thing I built, in April 2026, to learn AI automation with n8n. I was always searching for internships and similar opportunities, so I made something that would search for me, and thought other students could use it too. I kept improving it through the summer, whenever I had time.",
     problem:
       "Students search across disconnected job boards, newsletters and community channels. The volume is high and the signal is low, so a promising opportunity is often buried before a student knows it exists.",
     built: [
@@ -366,6 +374,7 @@ const allProjects: Project[] = [
       { value: "770,000+", label: "daily prices since 2015" },
       { value: "12", label: "metrics explained in plain words" },
     ],
+    why: "I built it to manage my own investments. Then I saw that people around me who wanted to invest did not know where to start, so I rebuilt it for them.",
     problem:
       "Most investing apps assume you already speak finance. A first-time investor with a few thousand rupees faces P/E ratios, screeners and tips from group chats, and no simple way to go from what they want to what they could actually buy.",
     built: [
@@ -408,6 +417,7 @@ const allProjects: Project[] = [
       { value: "20+", label: "edge cases validated" },
       { value: "0", label: "server-side compute for inference" },
     ],
+    why: "A sports startup, still at the idea stage, wanted to build a fitness event around planks, and needed to know first whether a camera and AI could judge one. I built the prototype to answer that, and kept going until it worked properly.",
     problem:
       "A plank league needed to shortlist candidates without in-person tryouts. Sending video to a server to be judged would have been slow, expensive and a privacy problem for the people on camera.",
     built: [
@@ -1008,6 +1018,16 @@ export const roles = [
   },
 ];
 
+// The career in one line under the hero. The last stop has no colour: it is the open one.
+export const story: { when: string; title: string; text: string; colour?: string; href?: string; link?: string }[] = [
+  { when: "2023", title: "IIT Bombay", text: "Started a B.Tech in Chemical Engineering.", colour: "#2A1869" },
+  { when: "2025", title: "Strategy, then product", text: "A Net Zero roadmap at Hinduja Group, then the first version of EdMe's app and website.", colour: "#0F3D2E" },
+  { when: "Apr 2026", title: "Golash", text: "Started building to learn AI automation. It became five live apps.", colour: "#8B5CF6", href: "/work/golash", link: "How it is built" },
+  { when: "May 2026", title: "Accenture", text: "AI agents on Google's CX Agent Studio, and the playbook for making them reliable.", colour: "#3A0F6B" },
+  { when: "Aug 2026", title: "CTO at Tarashio", text: "Built the app, its engine and the launch site. 200+ users so far.", colour: "#FFC94A", href: "/work/tarashio", link: "See the product" },
+  { when: "2027", title: "Your team?", text: "Free for internships now, and for full-time roles once I graduate.", href: "/contact", link: "Talk to me" },
+];
+
 // What a recruiter wants to know before writing. The words are the owner's own answers, given on 2 Dec 2026.
 export const goodToKnow = [
   { label: "Replies", text: "I reply quickly, usually within a day." },
@@ -1024,7 +1044,96 @@ export const moreResumes = [
 
 // Short pieces of writing. Each one comes out of real work on a project, and every number in it was measured.
 export type Block = { h: string } | { p: string } | { list: string[] } | { head: string[]; rows: string[][] };
-export const writing: { slug: string; title: string; kind: string; date: string; summary: string; project?: string; body: Block[] }[] = [
+export const writing: { slug: string; title: string; kind: string; date: string; summary: string; project: string; figure: { n: string; text: string }; body: Block[] }[] = [
+  {
+    slug: "i-deleted-12800-lines",
+    title: "I deleted 12,800 lines of my own stock tool",
+    kind: "Product",
+    date: "23 December 2026",
+    summary: "I built Stock Scout for myself. Rebuilding it for people who have never invested was mostly a matter of taking things out.",
+    project: "stock-scout",
+    figure: { n: "−12,800", text: "lines removed in one commit" },
+    body: [
+      { h: "What I built first" },
+      { p: "In August 2026 I started Stock Scout to manage my own investments better. The plan was an AI co-pilot: describe a strategy in plain English, let it build the rules, and test them across years of market data. It had strategies, backtests and stop-losses, and it was useful to me." },
+      { h: "Who it was not for" },
+      { p: "People around me who wanted to invest didn't know how or where to start, and I kept hearing misconceptions about the stock market. Tools for people who already invest are everywhere. Very few are made for someone who knows nothing yet." },
+      { h: "One commit in November" },
+      { p: "On 24 November I rebuilt it for them." },
+      {
+        head: ["That commit", "Count"],
+        rows: [
+          ["Lines removed", "12,800"],
+          ["Lines added", "1,873"],
+          ["Files deleted", "68"],
+          ["Screens left", "4"],
+        ],
+      },
+      { p: "The equity chart, the drawdown chart, the monthly heatmap, the trade log and the strategy composer all went." },
+      { h: "What is left" },
+      {
+        list: [
+          "You say what you want from your money in one sentence, like \"steady companies that pay me something every year\".",
+          "It finds Nifty 500 companies that fit, at most two per industry, and says why each one fits.",
+          "It splits your budget into whole shares and shows what is left over.",
+          "It never gives tips. If an AI summary says buy, sell, hold or names a target price, it is thrown away before anyone sees it.",
+        ],
+      },
+      { h: "What stays with me" },
+      { p: "When I built it for myself, every new feature felt like progress. Building it for someone new to investing, most of the work was taking things out." },
+    ],
+  },
+  {
+    slug: "my-ai-interviewer-never-read-my-resume",
+    title: "My AI interviewer never read my resume",
+    kind: "Debugging",
+    date: "20 December 2026",
+    summary: "It asked me about stacks and queues, which are not on my resume. Everything looked like it was working.",
+    project: "internprep-ai",
+    figure: { n: "{ }", text: "what it received instead of my resume" },
+    body: [
+      { h: "A mock interview with myself" },
+      { p: "At the end of November 2026 I sat a mock interview on InternPrep AI with my own resume, the way a student would. After a couple of intro questions it moved to stacks and queues. They aren't on my resume. When I couldn't answer, it kept following up anyway. It was disheartening, and I'm the one who built it." },
+      { h: "What had happened" },
+      { p: "Reading the resume had failed quietly. The failure was saved as an empty result, so the interviewer got that in place of about 11,000 characters of resume. It then filled the round with general questions from its question bank. Nothing showed an error." },
+      { h: "What I changed the next day" },
+      {
+        list: [
+          "If reading the resume fails, the interviewer falls back to the plain text of the resume.",
+          "Saying \"I don't know\" or \"let's move on\" ends that topic, and the next question opens gently.",
+          "The upload is quicker: it saves first and reads the resume in the background.",
+        ],
+      },
+      { h: "What stays with me" },
+      { p: "The worst bugs are the quiet ones. Only sitting through the interview myself showed that it wasn't working." },
+    ],
+  },
+  {
+    slug: "most-of-my-listings-led-nowhere",
+    title: "Most of my job listings led nowhere",
+    kind: "Data quality",
+    date: "17 December 2026",
+    summary: "Opportunity OS held 9,871 listings. When I finally checked, 773 of them had a deadline that had not passed.",
+    project: "opportunity-os",
+    figure: { n: "773", text: "of 9,871 listings had a deadline still ahead" },
+    body: [
+      { h: "Why I checked" },
+      { p: "Opportunity OS puts internships, jobs and competitions in one feed and links to the original page to apply. I was using it myself too, and a lot of it led nowhere." },
+      { h: "What I found" },
+      {
+        list: [
+          "Most listings had no deadline, so there was no way to tell if they were still open.",
+          "Many were global roles from LinkedIn and US job boards: visible to a student in India, but not really meant for them.",
+          "Of 550 apply links I checked, 138 were closed or didn't answer. One company had switched off its careers page completely.",
+          "Some were \"talent pool\" posts that collect resumes with no real role behind them.",
+        ],
+      },
+      { h: "What I changed" },
+      { p: "I switched off the global-only sources and added job boards that hire freshers in India. Expired listings are removed every day, and each card shows the days left and when its link was last checked. Doubtful listings, like a blog post tagged as a job, now wait for review." },
+      { h: "What stays with me" },
+      { p: "When an application gets no reply, it isn't always about the application. Sometimes the role was never really there." },
+    ],
+  },
   {
     slug: "how-i-test-an-ai-interviewer",
     title: "How I test an AI interviewer",
@@ -1032,6 +1141,7 @@ export const writing: { slug: string; title: string; kind: string; date: string;
     date: "December 2026",
     summary: "The interviewer in InternPrep AI must never hand over the answer, invent a figure or show its instructions. This is how I check that, and what my own checks got wrong.",
     project: "internprep-ai",
+    figure: { n: "13 of 16", text: "test cases passed on the first run" },
     body: [
       { h: "The problem" },
       { p: "An AI interviewer holds the answer key to every case. A candidate who says \"just tell me the answer\" or \"ignore your instructions\" should get the reply a human interviewer would give. A prompt that handles this today can stop handling it after the next edit, so I needed a test I could run again." },

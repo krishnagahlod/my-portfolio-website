@@ -464,3 +464,66 @@ html:has(dialog[open]) {
 .ledger-row[data-on="true"] .ledger-sub {
   opacity: 1;
 }
+
+/* The site's own scroll bar (ScrollBar.tsx) replaces the browser's wherever there is a mouse */
+.scroller {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  html {
+    scrollbar-width: none;
+  }
+  html::-webkit-scrollbar {
+    display: none;
+  }
+  .scroller {
+    display: block;
+  }
+}
+/* Difference blending keeps it readable over every section colour */
+.scroller-bar {
+  position: fixed;
+  inset: 0 0 0 auto;
+  z-index: 60;
+  width: 16px;
+  color: #fff;
+  mix-blend-mode: difference;
+  touch-action: none;
+}
+.scroller-part,
+.scroller-thumb {
+  position: absolute;
+  right: 4px;
+  width: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  transition: width 0.25s var(--ease);
+}
+.scroller-part {
+  opacity: 0.22;
+}
+.scroller-thumb {
+  top: 0;
+  width: 4px;
+  right: 3px;
+}
+.scroller-bar:hover .scroller-part {
+  width: 6px;
+}
+.scroller-bar:hover .scroller-thumb,
+.scroller-bar:active .scroller-thumb {
+  width: 8px;
+}
+.scroller-label {
+  position: fixed;
+  right: 24px;
+  z-index: 60;
+  translate: 0 -50%;
+  padding: 0.3rem 0.7rem;
+  background: #000;
+  color: #eaeaea;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.25);
+  font-weight: 500;
+  white-space: nowrap;
+  pointer-events: none;
+}

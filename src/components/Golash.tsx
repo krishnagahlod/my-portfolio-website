@@ -104,7 +104,7 @@ export default function Golash() {
   };
 
   return (
-    <section id="golash" className="wrap bg-black py-[clamp(5rem,11vw,10rem)] text-paper">
+    <section data-section="Golash" id="golash" className="wrap bg-black py-[clamp(5rem,11vw,10rem)] text-paper">
       <div className="grid gap-x-8 gap-y-8 md:grid-cols-12">
         <h2 className="t-mega md:col-span-7">
           <Lines lines={["golash"]} />
@@ -122,7 +122,7 @@ export default function Golash() {
         </div>
       </div>
 
-      <div ref={track} className="mt-[clamp(3rem,7vw,6rem)] md:mt-0 md:h-[340vh]">
+      <div ref={track} className="mt-[clamp(3rem,7vw,6rem)] md:mt-0 md:h-[270vh]">
       <div className="md:sticky md:top-0 md:flex md:h-screen md:items-center">
       <div className="grid w-full items-start gap-x-8 gap-y-10 md:grid-cols-12">
         <div className="md:col-span-5">

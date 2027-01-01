@@ -4,6 +4,7 @@ import { PageLink } from "@/components/Curtain";
 import Glyph from "@/components/Glyph";
 import { MumbaiTime } from "@/components/Hero";
 import Shell from "@/components/Shell";
+import ScrollWords from "@/components/ScrollWords";
 import Toolkit from "@/components/Toolkit";
 import { Lines } from "@/components/motion";
 import { education, groups, highlights, person, projects } from "@/content";
@@ -63,6 +64,11 @@ export default function About() {
             </div>
             <div className="rule" aria-hidden />
           </dl>
+        </div>
+
+        <div className="wrap mt-[clamp(5rem,11vw,10rem)]">
+          <h2 className="t-lead text-mute">Why I build</h2>
+          <ScrollWords text={person.why} className="t-huge mt-6 max-w-[24ch]" />
         </div>
 
         <div className="wrap mt-[clamp(5rem,11vw,10rem)]">

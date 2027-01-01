@@ -19,13 +19,13 @@ function TrainingFigure() {
         <div>
           <Caption>46 automated tests check each build against the spec</Caption>
           <div className="mt-4">
-            <Marks total={46} on={46} cols={23} size={8} gap={4} label="46 automated tests" />
+            <Marks total={46} on={46} cols={16} size={8} gap={4} label="46 automated tests" />
           </div>
         </div>
         <div>
           <Caption>A person&apos;s daily capacity grows from 3 task slots to 6</Caption>
           <div className="mt-4">
-            <Marks total={6} on={3} cols={6} size={24} gap={8} shape="square" label="3 of 6 task slots filled" />
+            <Marks total={6} on={3} cols={6} size={20} gap={6} shape="square" label="3 of 6 task slots filled" />
           </div>
         </div>
       </div>
@@ -149,7 +149,7 @@ function BenchmarkFigure() {
       <div>
         <Caption>15+ low-carbon technologies assessed, 8 shortlisted</Caption>
         <div className="mt-5">
-          <Marks total={15} on={8} cols={15} size={12} gap={5} label="8 of 15 technologies shortlisted" />
+          <Marks total={15} on={8} cols={8} size={12} gap={5} label="8 of 15 technologies shortlisted" />
         </div>
         <p className="t-lead mt-8 max-w-[24ch] font-medium">Letter of Recommendation from the Chief Sustainability Officer of the $40B+ group</p>
       </div>

@@ -13,7 +13,7 @@ function Card({ index, total, progress, deep, bright, children }: { index: numbe
   // Cards already in the stack shrink a little as later ones slide over them, so the pile reads as layers.
   const scale = useTransform(progress, [index / (total - 1), 1], [1, 1 - (total - 1 - index) * 0.03]);
   return (
-    <div className="stack-card sticky top-0 flex h-screen items-center" style={{ "--ground": deep, "--accent": bright } as CSSProperties}>
+    <div className="stack-card sticky top-[9vh] flex h-[82vh] items-center" style={{ "--ground": deep, "--accent": bright } as CSSProperties}>
       <motion.article
         // will-change keeps each card on its own layer, so the scroll-linked scale is a cheap composite instead of a repaint of the whole card.
         className="relative w-full origin-top bg-[var(--ground)] text-paper will-change-transform lg:h-[min(80vh,46rem)]"
@@ -32,12 +32,12 @@ export default function Experience() {
   const [active, setActive] = useState(0);
   useMotionValueEvent(scrollYProgress, "change", (v) => setActive(Math.min(total - 1, Math.max(0, Math.round(v * (total - 1))))));
 
-  // The index on the left jumps to a role. Each card owns one viewport height of scroll.
+  // The index on the left jumps to a role. Each card owns 82vh of scroll and rests 9vh from the top.
   const lenis = useLenis();
   const go = (i: number) => {
     const el = ref.current;
     if (!el) return;
-    const y = el.getBoundingClientRect().top + window.scrollY + i * window.innerHeight;
+    const y = el.getBoundingClientRect().top + window.scrollY + (i * 0.82 - 0.09) * window.innerHeight;
     if (lenis) lenis.scrollTo(y);
     else window.scrollTo({ top: y });
   };
@@ -51,7 +51,7 @@ export default function Experience() {
   };
 
   return (
-    <section id="experience" className="wrap pt-[clamp(5rem,11vw,10rem)]">
+    <section data-section="Experience" id="experience" className="wrap pt-[clamp(5rem,11vw,10rem)]">
       <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
         <h2 className="t-mega">
           <Lines lines={["Experience"]} />

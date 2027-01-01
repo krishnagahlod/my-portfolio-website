@@ -5,7 +5,7 @@ import { Lines } from "./motion";
 /** The two roles I would like most, each with its strongest evidence and the résumé written for it, then the résumés for other roles. */
 export default function Roles() {
   return (
-    <section id="roles" className="wrap py-[clamp(5rem,11vw,10rem)]">
+    <section data-section="Hiring" id="roles" className="wrap py-[clamp(5rem,11vw,10rem)]">
       <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
         <h2 className="t-mega">
           <Lines lines={["Hiring for one", "of these?"]} />

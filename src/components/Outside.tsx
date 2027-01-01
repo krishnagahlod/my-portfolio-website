@@ -6,7 +6,7 @@ import { Lines } from "./motion";
 /** Life outside product work as a quilt of coloured tiles, then education and the toolkit. */
 export default function Outside() {
   return (
-    <section className="py-[clamp(5rem,11vw,10rem)]">
+    <section data-section="Outside the build" className="py-[clamp(5rem,11vw,10rem)]">
       <div className="wrap flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
         <h2 className="t-mega">
           <Lines lines={["Outside the build"]} />

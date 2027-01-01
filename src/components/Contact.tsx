@@ -7,6 +7,7 @@ import { Lines } from "./motion";
 
 const links: { label: string; text: string; href: string; external?: boolean }[] = [
   { label: "Email", text: "Write me a message", href: `mailto:${person.email}` },
+  { label: "Book a call", text: "30 minutes, on my calendar", href: person.booking, external: true },
   { label: "LinkedIn", text: "Connect with me", href: person.linkedin, external: true },
   { label: "GitHub", text: "Read the code", href: person.github, external: true },
   { label: "Résumés", text: "Four versions, by role", href: "/resume" },
