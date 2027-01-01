@@ -55,6 +55,15 @@ export default function Tour({
     return () => clearTimeout(t);
   }, [on, asked]);
 
+  // Only one film is heard at a time: turning one on mutes the others.
+  useEffect(() => {
+    const hush = (e: Event) => {
+      if ((e as CustomEvent).detail !== video.current) setMuted(true);
+    };
+    window.addEventListener("film-sound", hush);
+    return () => window.removeEventListener("film-sound", hush);
+  }, []);
+
   const button = "t-small absolute bottom-4 right-4 bg-paper px-4 py-3 font-medium text-ink";
 
   return (
@@ -84,6 +93,7 @@ export default function Tour({
             onClick={() => {
               // Turning the sound on starts the film again, so the music is heard from its first bar.
               if (muted && video.current) video.current.currentTime = 0;
+              if (muted) window.dispatchEvent(new CustomEvent("film-sound", { detail: video.current }));
               setMuted(!muted);
             }}
           >
