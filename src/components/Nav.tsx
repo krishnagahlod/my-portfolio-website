@@ -36,6 +36,8 @@ export default function Nav() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  // The client page is sent on its own and keeps to itself.
+  if (path === "/clients") return null;
   return (
     <header
       className={

@@ -1,6 +1,7 @@
 "use client";
 
 import { animate, motion, useReducedMotion } from "motion/react";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { IN_OUT } from "./motion";
 import { person } from "@/content";
@@ -14,6 +15,7 @@ export default function Intro() {
   const [state, setState] = useState<"count" | "lift" | "gone">("count");
   const count = useRef<HTMLSpanElement>(null);
   const reduce = useReducedMotion();
+  const path = usePathname();
 
   // A note for engineers who open DevTools.
   useEffect(() => {
@@ -41,7 +43,7 @@ export default function Intro() {
     return () => run.stop();
   }, [reduce]);
 
-  if (state === "gone") return null;
+  if (state === "gone" || path === "/clients") return null;
   return (
     <motion.div
       aria-hidden
